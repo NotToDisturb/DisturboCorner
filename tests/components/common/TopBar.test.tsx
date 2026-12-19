@@ -1,0 +1,65 @@
+import { describe, expect, test } from 'bun:test';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { TopBar } from '@/common/components/TopBar';
+import { renderWithRouter } from '../../helpers/renderWithRouter';
+
+describe('TopBar', () => {
+  test('renders Hub TopBar and navigates via Base UI mobile Dialog drawer', async () => {
+    const { router } = renderWithRouter(<TopBar />, '/about');
+    await waitFor(() => expect(screen.getByText('[ABOUT]')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    const dialog = await screen.findByRole('dialog');
+    const indexLinks = dialog.querySelectorAll('a');
+    fireEvent.click(indexLinks[0]);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+
+  test('renders section sub-nav, legal link, and closes mobile drawer across navigations', async () => {
+    const subNav = [
+      { to: '/valorant', label: '[OVERVIEW]', exact: true },
+      { to: '/valorant/emails', label: '[EMAILS]' },
+    ];
+    const legalNav = { to: '/valorant/legal', label: '[LEGAL]' };
+
+    const { router } = renderWithRouter(
+      <TopBar
+        accentClass="theme-val"
+        sectionTag="[VALORANT]"
+        sectionLabel="VALORANT"
+        subNavItems={subNav}
+        subNavRightItem={legalNav}
+      />,
+      '/valorant/legal',
+    );
+
+    await waitFor(() => expect(screen.getByText('[VALORANT]')).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('// VALORANT');
+    expect(dialog.textContent).toContain('ACTIVE');
+
+    const emailsLink = Array.from(dialog.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('[EMAILS]'),
+    );
+    if (emailsLink) fireEvent.click(emailsLink);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/valorant/emails'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    const dialog2 = await screen.findByRole('dialog');
+    const legalLink = Array.from(dialog2.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('[LEGAL]'),
+    );
+    if (legalLink) fireEvent.click(legalLink);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/valorant/legal'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    const dialog3 = await screen.findByRole('dialog');
+    const aboutLink = Array.from(dialog3.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('[ABOUT]'),
+    );
+    if (aboutLink) fireEvent.click(aboutLink);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/about'));
+  });
+});

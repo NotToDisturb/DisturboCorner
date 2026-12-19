@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #0a0b0e;
+  --bg-surface: #12141a;
+  --bg-elevated: #1a1d26;
+
+  /* Borders */
+  --border-hairline: #262a36;
+  --border-active: #525b75;
+
+  /* Typography */
+  --text-primary: #f2f4f8;
+  --text-muted: #8a93a6;
+
+  /* Domain Accents */
+  --accent-val: #ff4655;
+  --accent-dnd: #e5a93b;
+  --accent-nds: #34d399;
+  --accent-sys: #38bdf8;
+
+  /* Active section accent (overridden per section layout) */
+  --section-accent: var(--accent-sys);
+}
+
+/* Tailwind v4 semantic utilities (bg-canvas, bg-surface, border-hairline, text-ink, text-accent, etc.) */
+@theme {
+  --color-canvas: #0a0b0e;
+  --color-subtle: #0d0f14;
+  --color-surface: #12141a;
+  --color-elevated: #1a1d26;
+  --color-hairline: #262a36;
+  --color-active: #525b75;
+  --color-ink: #f2f4f8;
+  --color-muted: #8a93a6;
+  --color-dim: #525b75;
+  --color-val: #ff4655;
+  --color-dnd: #e5a93b;
+  --color-nds: #34d399;
+  --color-sys: #38bdf8;
+}
+
+@theme inline {
+  --color-accent: var(--section-accent);
+}
+
+/* Section accent scoping classes (apply on layout roots or cross-section cards) */
+.theme-val {
+  --section-accent: var(--accent-val);
+}
+
+.theme-dnd {
+  --section-accent: var(--accent-dnd);
+}
+
+.theme-nds {
+  --section-accent: var(--accent-nds);
+}
+
+.theme-sys {
+  --section-accent: var(--accent-sys);
+}
+
+/* VALORANT canvas fonts (.woff2) */
+@font-face {
+  font-family: "DINNext-Light";
+  src: url("/fonts/DINNextCYR-Light.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DINNext-Regular";
+  src: url("/fonts/DINNextCYR-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DINNext-Medium";
+  src: url("/fonts/DINNextCYR-Medium.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DINNext-Bold";
+  src: url("/fonts/DINNextCYR-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Hard Geometry Constraints: 0px border-radius, zero blur shadows */
+*,
+*::before,
+*::after {
+  border-radius: 0px !important;
+  box-shadow: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Space Grotesk", "Barlow Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Barlow Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.font-mono-hud {
+  font-family: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.mech {
+  transition:
+    background-color 80ms linear,
+    color 80ms linear,
+    border-color 80ms linear;
+}
+
+.hud-canvas-bg {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, rgba(38, 42, 54, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 42, 54, 0.25) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Collapsed 1px Blueprint Grid */
+.blueprint-grid {
+  display: grid;
+  gap: 1px;
+  background-color: var(--border-hairline);
+  border: 1px solid var(--border-hairline);
+}
+
+.blueprint-cell {
+  background-color: var(--bg-surface);
+  position: relative;
+}
+
+/* 6px L-Shaped Corner Reticles */
+.reticle {
+  position: relative;
+}
+
+.reticle::before,
+.reticle::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.reticle::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid var(--border-active);
+  border-left: 1px solid var(--border-active);
+}
+
+.reticle::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid var(--border-active);
+  border-right: 1px solid var(--border-active);
+}
+
+.reticle-all > .rc-tr,
+.reticle-all > .rc-bl {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.reticle-all > .rc-tr {
+  top: 0;
+  right: 0;
+  border-top: 1px solid var(--border-active);
+  border-right: 1px solid var(--border-active);
+}
+
+.reticle-all > .rc-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 1px solid var(--border-active);
+  border-left: 1px solid var(--border-active);
+}
+
+/* Diagonal-hatched non-interactive alignment filler cells */
+.filler-hatch {
+  background-color: #0d0f14;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(38, 42, 54, 0.35) 8px,
+    rgba(38, 42, 54, 0.35) 9px
+  );
+}
+
+/* Flat HUD Form Controls */
+.hud-input {
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+  font-size: 12px;
+  padding: 7px 10px;
+  width: 100%;
+  outline: none;
+  transition: border-color 80ms linear;
+}
+
+.hud-input:focus {
+  border-color: var(--section-accent);
+}
+
+.hud-input:disabled {
+  color: #525b75;
+  background-color: #0d0f14;
+  cursor: not-allowed;
+}
+
+select.hud-input option,
+select.hud-input optgroup {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+/* Subtle dark scrollbars matching the Tactical HUD */
+.hud-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-active) var(--bg-canvas);
+}
+
+.hud-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.hud-scroll::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-active);
+}

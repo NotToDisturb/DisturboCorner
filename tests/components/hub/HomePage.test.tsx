@@ -1,0 +1,32 @@
+import { describe, expect, test } from 'bun:test';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { HomePage } from '@/sections/hub/pages/HomePage';
+import { SECTIONS } from '@/sections/registry';
+import { renderWithRouter } from '../../helpers/renderWithRouter';
+
+describe('HomePage', () => {
+  test('renders Telemetry, Spotlight with REROLL, Section Matrix, fillers, and AI disclaimer', async () => {
+    renderWithRouter(<HomePage />, '/');
+
+    await waitFor(() => expect(screen.getByText("DISTURBO'S CORNER")).toBeTruthy());
+    expect(screen.getByText('Dungeons & Dragons')).toBeTruthy();
+    expect(screen.getByText('Nintendo DS')).toBeTruthy();
+    expect(screen.getAllByText('LOCKED')).toHaveLength(2);
+    expect(screen.getByText('GITHUB_REPO')).toBeTruthy();
+    expect(screen.getByText('[NOTE // AI_ASSISTED_BUILD]')).toBeTruthy();
+    expect(screen.getByText('READ_AI_STANCE')).toBeTruthy();
+    expect(screen.getByText('404 // SECTOR_NOT_FOUND')).toBeTruthy();
+    expect(screen.getByText('503 // SERVICE_UNAVAILABLE')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /REROLL/i }));
+    expect(screen.getByText('// SPOTLIGHT · RANDOMIZED MODULES')).toBeTruthy();
+  });
+
+  test('omits desktop fillers when section count fills complete 3-column rows', async () => {
+    renderWithRouter(<HomePage sections={SECTIONS.slice(0, 3)} />, '/');
+
+    await waitFor(() => expect(screen.getByText("DISTURBO'S CORNER")).toBeTruthy());
+    expect(screen.queryByText('404 // SECTOR_NOT_FOUND')).toBeNull();
+    expect(screen.queryByText('503 // SERVICE_UNAVAILABLE')).toBeNull();
+  });
+});

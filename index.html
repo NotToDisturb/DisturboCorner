@@ -1,95 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <title>Disturbo's corner</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="assets/icons/icon.png">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DISTURBO.ME // TOOL_INDEX</title>
+    <meta
+      name="description"
+      content="Modular hub of interactive tools, generators, and community utilities by Disturbo."
+    />
+    <meta name="author" content="Disturbo" />
+    <meta name="theme-color" content="#0A0B0E" />
+    <meta property="og:title" content="DISTURBO.ME // TOOL_INDEX" />
+    <meta
+      property="og:description"
+      content="Modular hub of interactive tools, generators, and community utilities by Disturbo."
+    />
+    <meta property="og:image" content="https://disturbo.me/assets/icons/icon.png" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/assets/icons/icon.png" />
+
+    <!-- Display & Monospace Tactical HUD Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Google Analytics (G-P4P5HCX3GM) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-P4P5HCX3GM"></script>
     <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-P4P5HCX3GM');
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-P4P5HCX3GM', { send_page_view: false });
     </script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8952572710252215"
-            crossorigin="anonymous"></script>
-    <script type="text/javascript" src="scripts/FileSaver.js"></script>
-    <script type="text/javascript" src="scripts/ModuleLoader.js"></script>
-    <meta http-equiv="content-language" content="en">
-    <meta property="og:image" content="assets/icons/icon.png">
-    <meta name="description" content="A collection VALORANT related content">
-    <meta name="keywords" content="valorant, lore, story, generator">
-    <meta name="theme-color" content="#56744b">
-    <meta name="author" content="Disturbo">
-</head>
-<body onload="loaded(false, true)">
-    <div style="font-family: DINNext-Light"></div>
-    <div class="content home" style="font-family: DINNext-Regular">
-        <div id="page-content">
-            <center>
-                <div style="background-color:#0f192390">
-                    <h1 style="padding:50px; margin:0px">Welcome to Disturbo's corner!</h1>
-                </div>
-                <div style="padding-top: 70px; padding-bottom:20px; display: inline-block;">
-                    <a class="index-link" href="https://blog.disturbo.me">
-                        <div class="text-over-image-container">
-                            <img src="/assets/blog_preview.png">
-                            <div class="text-over-image-centered" style="font-size: 25pt;">Check out the blog!</div>
-                        </div>
-                    </a>
-                </div>
-                <div style="padding: 60px 00px 20px 0px">
-                    <div style="display: inline-block; padding-bottom:20px">
-                        <a class="index-link" href="/emails">
-                            <div class="text-over-image-container">
-                                <img width="420" height="210" src="/assets/templates/Email_0_M0_TemplateA_DF.png">
-                                <div class="text-over-image-centered" style="margin-right: 10px; font-size: 20pt;">Email Generator</div>
-                            </div>
-                        </a>
-                    </div>
-                    <div style="display: inline-block; padding-right: 200px"></div>
-                    <div style="display: inline-block; padding-bottom:20px">
-                        <a class="index-link" href="/dossiers">
-                            <div class="text-over-image-container">
-                                <img width="420" height="210" src="/assets/templates/Email_1_M0_DossierBGA_DF.png">
-                                <div class="text-over-image-centered" style="font-size: 20pt;">Dossier Generator</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                <div style="padding: 60px 00px 20px 0px">
-                    <div style="display: inline-block; padding-bottom:20px">
-                        <a class="index-link" href="/soh-script">
-                            <div class="text-over-image-container">
-                                <img width="420" height="210" src="/assets/soh_script_preview.png">
-                                <div class="text-over-image-bottom" style="margin-right: 10px; font-size: 20pt;">SoH Script Translator</div>
-                            </div>
-                        </a>
-                    </div>
-                    <div style="display: inline-block; padding-right: 200px"></div>
-                    <div style="display: inline-block; padding-bottom:20px">
-                        <a class="index-link" href="/versions">
-                            <div class="text-over-image-container">
-                                <img width="420" height="210" src="/assets/versions_preview.png">
-                                <div class="text-over-image-bottom" style="font-size: 20pt;">Version Utils</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                <div style="padding: 50px 0px 40px 0px">
-                    <a class="stylized-button" href="/about">Want to know more?</a>
-                </div>
-                <div class="index-social-icons">
-                    <a href="https://twitter.com/NotToDisturb"><img class="index-social-icon" src="assets/icons/twitter.png"></a>
-                    <a href="https://www.youtube.com/c/NotToDisturb"><img class="index-social-icon" src="assets/icons/youtube.png"></a>
-                    <a href="https://www.twitch.tv/nottodisturb"><img class="index-social-icon" src="assets/icons/twitch.png"></a>
-                </div>
-            </center>
-        </div>
-        <div id="footer"></div>
-    </div>
-    <script type="text/javascript" src="scripts/GenericPage.js"></script>
-</body>
+
+    <!-- Google AdSense -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8952572710252215"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
 </html>
