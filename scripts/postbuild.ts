@@ -1,0 +1,55 @@
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ROUTE_MANIFEST } from '../src/sections/registry';
+
+const DIST_DIR = join(import.meta.dir, '..', 'dist');
+const templateHtml = await Bun.file(join(DIST_DIR, 'index.html')).text();
+
+function escapeAttr(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+}
+
+function injectRouteMeta(html: string, title: string, description: string): string {
+  const safeTitle = escapeAttr(title);
+  const safeDesc = escapeAttr(description);
+
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${safeDesc}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${safeTitle}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${safeDesc}" />`,
+    );
+}
+
+for (const route of ROUTE_MANIFEST) {
+  const html = injectRouteMeta(templateHtml, route.title, route.description);
+  if (route.path === '/') {
+    await Bun.write(join(DIST_DIR, 'index.html'), html);
+    continue;
+  }
+
+  const trimmed = route.path.replace(/^\/+|\/+$/g, '');
+  const outDir = join(DIST_DIR, trimmed);
+  await mkdir(outDir, { recursive: true });
+  await Bun.write(join(outDir, 'index.html'), html);
+}
+
+// SPA 404 fallback for unknown deep links on GitHub Pages
+const notFoundHtml = injectRouteMeta(
+  templateHtml,
+  '404 // SECTOR_NOT_FOUND // DISTURBO.ME',
+  'The requested coordinate does not exist on disturbo.me.',
+);
+await Bun.write(join(DIST_DIR, '404.html'), notFoundHtml);
+
+console.log(
+  `[postbuild] Generated ${ROUTE_MANIFEST.length} route shells + dist/404.html in ${DIST_DIR}`,
+);

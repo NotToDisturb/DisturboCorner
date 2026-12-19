@@ -1,0 +1,187 @@
+export type SectionStatus = 'live' | 'queued' | 'external';
+
+export interface SectionDefinition {
+  id: string;
+  tag: string;
+  title: string;
+  path: string;
+  displayPath: string;
+  accentClass: string;
+  meta: string;
+  status: SectionStatus;
+  desc: string;
+}
+
+export interface SpotlightTool {
+  sectionTag: string;
+  accentClass: string;
+  name: string;
+  path: string;
+  desc: string;
+}
+
+export interface RouteMetaEntry {
+  path: string;
+  title: string;
+  description: string;
+}
+
+export const SITE_REPO_URL = 'https://github.com/NotToDisturb/DisturboCorner';
+
+export const SOCIAL_LINKS = [
+  { code: 'TW', label: 'Twitch', href: 'https://www.twitch.tv/nottodisturb' },
+  { code: 'YT', label: 'YouTube', href: 'https://www.youtube.com/c/NotToDisturb' },
+  { code: 'X', label: 'X / Twitter', href: 'https://twitter.com/NotToDisturb' },
+  { code: 'GH', label: 'GitHub', href: 'https://github.com/NotToDisturb' },
+] as const;
+
+export const SECTIONS: SectionDefinition[] = [
+  {
+    id: '01',
+    tag: '[VALORANT]',
+    title: 'VALORANT',
+    path: '/valorant',
+    displayPath: '/VALORANT',
+    accentClass: 'theme-val',
+    meta: '04 TOOLS',
+    status: 'live',
+    desc: 'Lore & datamine toolkit — Email & Dossier generators, SoH script translator, and Version Utils.',
+  },
+  {
+    id: '02',
+    tag: '[D&D]',
+    title: 'Dungeons & Dragons',
+    path: '/dnd',
+    displayPath: '/DND',
+    accentClass: 'theme-dnd',
+    meta: 'QUEUED',
+    status: 'queued',
+    desc: 'Tabletop utilities, encounter helpers, and campaign generators. Pending initial module release.',
+  },
+  {
+    id: '03',
+    tag: '[BLOG]',
+    title: 'Blog',
+    path: 'https://blog.disturbo.me',
+    displayPath: 'BLOG.DISTURBO.ME',
+    accentClass: 'theme-sys',
+    meta: 'EXTERNAL ↗',
+    status: 'external',
+    desc: 'Lore write-ups, game file discoveries, and long-form notes (currently hosted on Blogger).',
+  },
+  {
+    id: '04',
+    tag: '[NDS]',
+    title: 'Nintendo DS',
+    path: '/nds',
+    displayPath: '/NDS',
+    accentClass: 'theme-nds',
+    meta: 'QUEUED',
+    status: 'queued',
+    desc: 'Nintendo DS utilities, game-file helpers, and handheld tools. Pending initial module release.',
+  },
+];
+
+// Strictly live internal tools (never queued stubs or external links)
+export const SPOTLIGHT_TOOLS: SpotlightTool[] = [
+  {
+    sectionTag: '[VALORANT]',
+    accentClass: 'theme-val',
+    name: 'Email Generator',
+    path: '/valorant/emails',
+    desc: 'Fracture & Range terminal emails with custom portraits.',
+  },
+  {
+    sectionTag: '[VALORANT]',
+    accentClass: 'theme-val',
+    name: 'Dossier Generator',
+    path: '/valorant/dossiers',
+    desc: 'Fade & Atlas dossier cards with PNG export.',
+  },
+  {
+    sectionTag: '[VALORANT]',
+    accentClass: 'theme-val',
+    name: 'SoH Script Translator',
+    path: '/valorant/soh-script',
+    desc: 'Interactive symbol keyboard & speculative glyph toggle.',
+  },
+  {
+    sectionTag: '[VALORANT]',
+    accentClass: 'theme-val',
+    name: 'Version Utils',
+    path: '/valorant/versions',
+    desc: 'Patch manifest, Unreal Engine, and FModel version lookup.',
+  },
+];
+
+// Consumed by scripts/postbuild.ts to generate static route shells + OG tags
+export const ROUTE_MANIFEST: RouteMetaEntry[] = [
+  {
+    path: '/',
+    title: 'DISTURBO.ME // TOOL_INDEX',
+    description:
+      'Modular hub of interactive tools, generators, and community utilities by Disturbo.',
+  },
+  {
+    path: '/about',
+    title: 'ABOUT // DISTURBO.ME',
+    description:
+      "About Disturbo and Disturbo's Corner — community tools, lore projects, and links.",
+  },
+  {
+    path: '/valorant',
+    title: 'VALORANT TOOLKIT // DISTURBO.ME',
+    description:
+      'VALORANT lore & datamine toolkit: Email & Dossier generators, SoH Script Translator, and Version Utils.',
+  },
+  {
+    path: '/valorant/emails',
+    title: 'EMAIL GENERATOR // VALORANT // DISTURBO.ME',
+    description:
+      'Create emails like the ones in VALORANT, from Fracture to The Range, with PNG export.',
+  },
+  {
+    path: '/valorant/dossiers',
+    title: 'DOSSIER GENERATOR // VALORANT // DISTURBO.ME',
+    description: 'Generate Fade and Atlas agent dossiers like the ones found across VALORANT maps.',
+  },
+  {
+    path: '/valorant/soh-script',
+    title: 'SOH SCRIPT TRANSLATOR // VALORANT // DISTURBO.ME',
+    description:
+      'Translate to and from Scions of Hourglass symbols with an interactive keyboard and PNG export.',
+  },
+  {
+    path: '/valorant/versions',
+    title: 'VERSION UTILS // VALORANT // DISTURBO.ME',
+    description: 'Search VALORANT manifests, Unreal Engine / FModel version targets, and AES key.',
+  },
+  {
+    path: '/valorant/legal',
+    title: 'LEGAL & CREDITS // VALORANT // DISTURBO.ME',
+    description: 'Riot Games Legal Jibber Jabber notice, asset credits, and GPL-3.0 license.',
+  },
+  // Legacy tool redirect shells (HTTP 200 -> client redirect to /valorant/*)
+  {
+    path: '/emails',
+    title: 'EMAIL GENERATOR // VALORANT // DISTURBO.ME',
+    description:
+      'Create emails like the ones in VALORANT, from Fracture to The Range, with PNG export.',
+  },
+  {
+    path: '/dossiers',
+    title: 'DOSSIER GENERATOR // VALORANT // DISTURBO.ME',
+    description: 'Generate Fade and Atlas agent dossiers like the ones found across VALORANT maps.',
+  },
+  {
+    path: '/soh-script',
+    title: 'SOH SCRIPT TRANSLATOR // VALORANT // DISTURBO.ME',
+    description:
+      'Translate to and from Scions of Hourglass symbols with an interactive keyboard and PNG export.',
+  },
+  {
+    path: '/versions',
+    title: 'VERSION UTILS // VALORANT // DISTURBO.ME',
+    description: 'Search VALORANT manifests, Unreal Engine / FModel version targets, and AES key.',
+  },
+];
