@@ -86,6 +86,17 @@ export const SECTIONS: SectionDefinition[] = [
     status: 'queued',
     desc: 'Tabletop utilities, encounter helpers, and campaign generators. Pending initial module release.',
   },
+  {
+    id: '04',
+    tag: '[BLOG]',
+    title: 'Blog',
+    path: BLOG_URL,
+    displayPath: 'BLOG.DISTURBO.ME',
+    accentClass: 'theme-sys',
+    meta: 'LIVE',
+    status: 'external',
+    desc: 'Lore write-ups, game file discoveries, and long-form notes.',
+  },
 ];
 
 // Strictly live internal tools (never queued stubs or external links)

@@ -195,7 +195,8 @@ All pages strictly enforce [UI_SPEC.md](./UI_SPEC.md):
     1. `[VALORANT]` (`#FF4655`, `04 TOOLS`) → navigates to `/valorant`.
     2. `[NDS]` (`#34D399`, `QUEUED`) → **locked / non-interactive card** for Nintendo DS flashcard history, firmware archiving, investigations, and lost media.
     3. `[D&D]` (`#E5A93B`, `QUEUED`) → **locked / non-interactive card** (visually dimmed cursor/affordance, aligned in the matrix, no active route yet until the first D&D tool ships).
-  - The 3 project sections fill a complete 3-column desktop row with zero filler cells; whenever future sections produce an uneven row, `getFillerVariants(count, 3)` automatically pads the remainder with non-interactive `404 // SECTOR_NOT_FOUND` and `503 // SERVICE_UNAVAILABLE` filler cells (omitted on mobile).
+    4. `[BLOG]` (`#38BDF8`, `LIVE`) → navigates in the same tab to `https://blog.disturbo.me` (mirroring the global `[BLOG]` TopBar tab for hub discoverability).
+  - Whenever section count produces an uneven 3-column desktop row (e.g., `4` sections), `getFillerVariants(count, 3)` automatically pads the remainder with non-interactive `404 // SECTOR_NOT_FOUND` and `503 // SERVICE_UNAVAILABLE` filler cells (omitted on mobile).
   - **AI Disclaimer Strip:** Compact `[NOTE // AI_ASSISTED_BUILD]` blueprint panel at the bottom of the Hub page disclosing AI-assisted code/UI development with a human in the loop, linking directly to `/about#ai-stance`.
 
 - **About (`/about`):**

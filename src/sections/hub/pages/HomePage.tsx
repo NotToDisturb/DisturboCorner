@@ -188,7 +188,7 @@ export function HomePage({ sections = SECTIONS }: { sections?: SectionDefinition
                     {sec.id} // {sec.displayPath}
                   </span>
                   <span className="text-active group-hover:text-ink shrink-0">
-                    {sec.status === 'external' ? <ExternalLinkIcon /> : <ArrowRightIcon />}
+                    <ArrowRightIcon />
                   </span>
                 </div>
               </>
@@ -196,13 +196,7 @@ export function HomePage({ sections = SECTIONS }: { sections?: SectionDefinition
 
             if (sec.status === 'external') {
               return (
-                <a
-                  key={sec.id}
-                  href={sec.path}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cn(SECTION_CARD_CLASS, sec.accentClass)}
-                >
+                <a key={sec.id} href={sec.path} className={cn(SECTION_CARD_CLASS, sec.accentClass)}>
                   {cardContent}
                 </a>
               );
