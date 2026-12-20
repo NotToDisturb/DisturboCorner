@@ -1,120 +1,1210 @@
-.bg-photo-overlay {
-    display: none;
+/*
+ * blog_styles.css — Tactical HUD / Dark Terminal theme for blog.disturbo.me
+ * Aligns Blogger Contempo Dark (variant-indie_dark) with disturbo.me (docs/UI_SPEC.md).
+ *
+ * Hosted at: https://disturbo.me/blog/blog_styles.css
+ * Layout:
+ *   - 48px global TopBar (public/blog/blog_topbar.html): DISTURBO.ME // TOOL_INDEX | [INDEX] [BLOG] [ABOUT]
+ *   - 250px left rail on desktop (>= 1186px), slide-out drawer on mobile:
+ *       1. BlogArchive1 (Blog history) on top
+ *       2. HTML1 (public/blog/blog_navbar.html — // LINKS) below Blog history
+ *   - Centered editorial reading column over #0a0b0e obsidian 32px blueprint grid
+ */
+
+:root {
+  color-scheme: dark;
+
+  --bg-canvas: #0a0b0e;
+  --bg-subtle: #0d0f14;
+  --bg-surface: #12141a;
+  --bg-elevated: #1a1d26;
+
+  --border-hairline: #262a36;
+  --border-active: #525b75;
+
+  --text-primary: #f2f4f8;
+  --text-body: #d5dce8;
+  --text-muted: #8a93a6;
+  --text-dim: #525b75;
+
+  --accent-sys: #38bdf8;
+  --section-accent: var(--accent-sys);
+
+  --font-display: "Space Grotesk", "Barlow Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
+  --topbar-height: 48px;
 }
 
-.bg-photo-container {
-    position: fixed;
-    top: -5%;
-    left: -5%;
-    z-index: -1;
-
-    display: block;
-    background-size:cover;
-    width: 110%;
-    height: 110%;
+/* Keep Blogger's Layout editor view untouched */
+body#layout .hud-topbar {
+  display: none !important;
 }
 
-.sidebar-container {
-    margin-top: 0px;
-    height: 100%;
+/* Hard Geometry Constraints: 0px border-radius, zero blur shadows */
+body:not(#layout) *,
+body:not(#layout) *::before,
+body:not(#layout) *::after {
+  border-radius: 0px !important;
+  box-shadow: none !important;
 }
 
-.sidebar_top_wrapper {
-    margin-top: 0px !important;
-    height: auto !important;
+html,
+body:not(#layout) {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas) !important;
+  background-image:
+    linear-gradient(to right, rgba(38, 42, 54, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 42, 54, 0.25) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-active) var(--bg-canvas);
 }
 
-#sidebar_top {
-    height: auto;
-    max-height: fit-content;
+body:not(#layout) a {
+  color: var(--section-accent);
+  transition:
+    background-color 80ms linear,
+    color 80ms linear,
+    border-color 80ms linear;
 }
 
-#sidebar_bottom {
-    height: -moz-available;
-    height: -webkit-fill-available;
-    height: stretch;
+body:not(#layout) a:hover {
+  color: var(--text-primary);
 }
 
-#Attribution1 {
-    margin: 0;
+/* Remove Contempo's blurred hero photo & scrim so obsidian grid shines cleanly */
+body:not(#layout) .bg-photo-container,
+body:not(#layout) .bg-photo,
+body:not(#layout) .bg-photo-overlay {
+  display: none !important;
 }
 
-.blogger {
-    margin-top: 0 !important;
+/* ==========================================================================
+   1. Global 48px Tactical HUD TopBar (matches src/common/components/TopBar.tsx)
+   ========================================================================== */
+
+body:not(#layout) .hud-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-height);
+  z-index: 90;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-hairline);
+  padding-left: 12px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 12px;
 }
 
-.copyright {
-    margin-top: 0 !important;
-}
-
-.published {
+@media (min-width: 768px) {
+  body:not(#layout) .hud-topbar {
     padding-left: 20px;
-    color: gray;
+    padding-right: 20px;
+  }
 }
 
-
-
-
-#HTML1 {
-    padding: 0;
-    margin: 0;
-    align-self: start;
+.hud-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.navbar_wrapper {
+.hud-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary) !important;
+  text-decoration: none !important;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.hud-topbar-brand:hover {
+  color: var(--accent-sys) !important;
+}
+
+.hud-topbar-dotbox {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--border-active);
+  background-color: var(--bg-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hud-topbar-dot {
+  width: 4px;
+  height: 4px;
+  background-color: var(--section-accent);
+  display: block;
+}
+
+.hud-topbar-title-full {
+  display: none;
+}
+
+.hud-topbar-title-short {
+  display: inline;
+}
+
+@media (min-width: 768px) {
+  .hud-topbar-title-full {
+    display: inline;
+  }
+
+  .hud-topbar-title-short {
+    display: none;
+  }
+}
+
+.hud-topbar-nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.hud-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-left: 1px solid var(--border-hairline);
+  border-top: 2px solid transparent;
+  color: var(--text-muted) !important;
+  background-color: var(--bg-surface);
+  text-decoration: none !important;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 768px) {
+  .hud-topbar-link {
+    padding: 0 12px;
+  }
+}
+
+.hud-topbar-link:hover {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary) !important;
+}
+
+.hud-topbar-link.is-active {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary) !important;
+  font-weight: 700;
+  border-top-color: var(--accent-sys);
+}
+
+/* ==========================================================================
+   2. Page Body & Contempo Compact Sub-Header (Search / Mobile Drawer Trigger)
+   ========================================================================== */
+
+body:not(#layout) .page_body {
+  padding-top: var(--topbar-height);
+  position: relative;
+  z-index: 20;
+  background: transparent;
+}
+
+body:not(#layout) .page_body .centered {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 20px 36px;
+  min-height: calc(100vh - var(--topbar-height));
+  box-sizing: border-box;
+}
+
+@media screen and (max-width: 800px) {
+  body:not(#layout) .page_body .centered {
+    padding: 12px 12px 28px;
+  }
+}
+
+body:not(#layout) .centered-top-placeholder {
+  display: none !important;
+}
+
+body:not(#layout) .centered-top-container,
+body:not(#layout) .centered-top-container.sticky {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 0 16px 0 !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
+  box-sizing: border-box;
+  transform: none !important;
+  z-index: 10 !important;
+}
+
+body:not(#layout).collapsed-header .page_body .centered-top-container {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+body:not(#layout) .centered-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 0 !important;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+body:not(#layout) .centered-top .clearboth {
+  display: none;
+}
+
+/* Blog Title inside compact header strip */
+body:not(#layout) .centered-top .blog-name {
+  order: 2;
+  flex: 1 1 auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
+}
+
+body:not(#layout) .centered-top .widget.Header {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:not(#layout) .centered-top .widget.Header h1,
+body:not(#layout) .centered-top .widget.Header h1 a {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left !important;
+  color: var(--text-primary) !important;
+  text-decoration: none !important;
+}
+
+body:not(#layout) .centered-top .widget.Header h1::before {
+  content: "// ";
+  color: var(--accent-sys);
+}
+
+body:not(#layout) .centered-top .widget.Header p {
+  display: none;
+}
+
+/* Mobile Sidebar Hamburger & Post Back Button */
+body:not(#layout) .hamburger-menu,
+body:not(#layout) .return_link {
+  order: 1;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0;
+}
+
+@media screen and (min-width: 1186px) {
+  body:not(#layout) .hamburger-menu {
+    display: none !important;
+  }
+}
+
+body:not(#layout) .hamburger-menu,
+body:not(#layout) .return_link .back-button {
+  width: 34px;
+  height: 34px;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-canvas) !important;
+  border: 1px solid var(--border-hairline) !important;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0 !important;
+  transition:
+    background-color 80ms linear,
+    border-color 80ms linear;
+}
+
+body:not(#layout) .hamburger-menu:hover,
+body:not(#layout) .return_link .back-button:hover {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--accent-sys) !important;
+}
+
+body:not(#layout) .hamburger-menu .svg-icon-24,
+body:not(#layout) .return_link .svg-icon-24,
+body:not(#layout) .search .svg-icon-24,
+body:not(#layout) .sidebar-container .svg-icon-24,
+body:not(#layout) .centered-bottom .svg-icon-24,
+body:not(#layout) .share-buttons .svg-icon-24 {
+  fill: var(--text-muted) !important;
+  transition: fill 80ms linear;
+}
+
+body:not(#layout) .hamburger-menu:hover .svg-icon-24,
+body:not(#layout) .return_link:hover .svg-icon-24,
+body:not(#layout) .search-expand:hover .svg-icon-24,
+body:not(#layout) .sidebar-back:hover .svg-icon-24 {
+  fill: var(--text-primary) !important;
+}
+
+/* Search Bar (#BlogSearch1) */
+body:not(#layout) .centered-top .search {
+  order: 3;
+  position: relative !important;
+  float: none !important;
+  top: auto !important;
+  right: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: 100%;
+  border-bottom: none !important;
+  display: flex;
+  align-items: center;
+}
+
+body:not(#layout) .search .search-expand {
+  display: none !important;
+}
+
+body:not(#layout) .search .section,
+body:not(#layout) .search .widget.BlogSearch {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body:not(#layout) #BlogSearch1 h3.title {
+  display: none;
+}
+
+body:not(#layout) #BlogSearch1 form {
+  display: flex !important;
+  align-items: stretch;
+  gap: 0;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+}
+
+body:not(#layout) #BlogSearch1 form > * {
+  display: flex !important;
+}
+
+body:not(#layout) #BlogSearch1 .search-input {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 34px !important;
+  flex: 1 1 auto;
+}
+
+body:not(#layout) #BlogSearch1 .search-input input {
+  background-color: var(--bg-canvas) !important;
+  border: 1px solid var(--border-hairline) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+  padding: 0 10px !important;
+  width: 190px;
+  max-width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 80ms linear;
+}
+
+body:not(#layout) #BlogSearch1 .search-input input::placeholder {
+  color: var(--text-dim) !important;
+  opacity: 1 !important;
+}
+
+body:not(#layout) #BlogSearch1 .search-input input:focus {
+  border-color: var(--accent-sys) !important;
+}
+
+body:not(#layout) #BlogSearch1 .search-action {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-left: none !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  opacity: 1 !important;
+  transition:
+    background-color 80ms linear,
+    color 80ms linear,
+    border-color 80ms linear;
+}
+
+body:not(#layout) #BlogSearch1 .search-action:hover {
+  background-color: var(--accent-sys) !important;
+  border-color: var(--accent-sys) !important;
+  color: var(--bg-canvas) !important;
+}
+
+@media screen and (max-width: 640px) {
+  body:not(#layout) .centered-top .search {
+    flex: 1 0 100%;
+  }
+
+  body:not(#layout) #BlogSearch1,
+  body:not(#layout) #BlogSearch1 form,
+  body:not(#layout) #BlogSearch1 .search-input input {
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   3. Left Sidebar (Blog History on top, // LINKS below)
+   ========================================================================== */
+
+body:not(#layout) .sidebar-container {
+  background-color: var(--bg-subtle) !important;
+  border-right: 1px solid var(--border-hairline);
+  margin-top: 0 !important;
+  top: var(--topbar-height) !important;
+  bottom: 0;
+  max-width: 250px;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-active) var(--bg-canvas);
+}
+
+@media screen and (min-width: 1186px) {
+  body:not(#layout) .sidebar-container {
+    position: fixed !important;
+    min-height: calc(100vh - var(--topbar-height)) !important;
+    z-index: 40 !important;
+    transform: none !important;
+  }
+
+  body:not(#layout) .page_body {
+    margin-left: 250px;
+  }
+}
+
+@media screen and (max-width: 1185px) {
+  body:not(#layout) .sidebar-container {
+    position: fixed !important;
+    z-index: 85 !important;
+    border-right-color: var(--border-active);
+  }
+}
+
+/* Order widgets so BlogArchive1 (sidebar_bottom) renders ABOVE HTML1 (sidebar_top_wrapper) */
+body:not(#layout) .sidebar-container .navigation {
+  order: 0;
+  background-color: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-hairline);
+  padding: 8px 12px;
+}
+
+body:not(#layout) .sidebar-container .sidebar_bottom,
+body:not(#layout) #sidebar_bottom {
+  order: 1;
+  background-color: transparent !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+body:not(#layout) .sidebar-container .sidebar_top_wrapper {
+  order: 2;
+  background-color: transparent !important;
+  margin-top: 0 !important;
+  height: auto !important;
+}
+
+body:not(#layout) .sidebar-container .sidebar_top {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background-color: transparent !important;
+}
+
+body:not(#layout) .sidebar-container .widget {
+  margin: 0 !important;
+  padding: 16px !important;
+  background: transparent !important;
+}
+
+/* Blog History (#BlogArchive1) */
+body:not(#layout) #BlogArchive1 .collapsible-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+body:not(#layout) #BlogArchive1 .collapsible-title .svg-icon-24 {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+}
+
+body:not(#layout) #BlogArchive1 h3.title {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-sys) !important;
+  margin: 0 !important;
+}
+
+body:not(#layout) #BlogArchive1 h3.title::before {
+  content: "// ";
+}
+
+body:not(#layout) #BlogArchive1 .widget-content {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+body:not(#layout) #BlogArchive1 ul.hierarchy {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+body:not(#layout) #BlogArchive1 .hierarchy-content ul.hierarchy {
+  padding-left: 12px;
+  margin-top: 4px;
+  border-left: 1px solid var(--border-hairline);
+}
+
+body:not(#layout) #BlogArchive1 li,
+body:not(#layout) #BlogArchive1 li.archivedate {
+  font-size: 12px !important;
+  margin: 4px 0 !important;
+}
+
+body:not(#layout) #BlogArchive1 a.post-count-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-primary) !important;
+  text-decoration: none;
+  padding: 2px 0;
+}
+
+body:not(#layout) #BlogArchive1 a.post-count-link:hover {
+  color: var(--accent-sys) !important;
+}
+
+body:not(#layout) #BlogArchive1 .post-count {
+  float: none !important;
+  color: var(--text-dim) !important;
+  font-size: 11px;
+}
+
+body:not(#layout) #BlogArchive1 ul.posts li {
+  margin: 5px 0 !important;
+}
+
+body:not(#layout) #BlogArchive1 ul.posts li a {
+  display: block;
+  color: var(--text-muted) !important;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.4;
+  text-decoration: none;
+  padding: 2px 0;
+}
+
+body:not(#layout) #BlogArchive1 ul.posts li a:hover {
+  color: var(--accent-sys) !important;
+}
+
+/* Sidebar // LINKS Widget (#HTML1 — public/blog/blog_navbar.html) */
+body:not(#layout) #HTML1 {
+  padding: 16px !important;
+  margin: 0 !important;
+}
+
+.hud-links-heading {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-sys);
+  margin-bottom: 10px;
+}
+
+.hud-links-list {
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.hud-links-list li {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.hud-links-list li:first-child {
+  border-top: none;
+}
+
+.hud-links-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted) !important;
+  background-color: var(--bg-surface);
+  text-decoration: none !important;
+}
+
+.hud-links-item:hover {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary) !important;
+}
+
+.hud-links-item .hud-links-arrow {
+  color: var(--border-active);
+  flex-shrink: 0;
+  transition: color 80ms linear;
+}
+
+.hud-links-item:hover .hud-links-arrow {
+  color: var(--accent-sys);
+}
+
+/* Graceful fallback if legacy HTML1 markup is still in Blogger before updating HTML1 */
+.navbar_wrapper {
+  width: 100%;
 }
 
 .navbar {
-    overflow: hidden;
-    background-color: #56744b;
-}
-
-.post-filter-message {
-    background-color: #0a1118;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
 }
 
 .navbar li {
-    width: 100%;
+  width: 100%;
+  border-top: 1px solid var(--border-hairline);
 }
 
-.navbar li a {
-    width: 100%;
-    color: white;
-    text-decoration: none;
+.navbar li:first-child {
+  border-top: none;
+}
+
+.navbar li a,
+.navbar_link_general,
+.navbar_link_home,
+.navbar_link_social,
+.navbar-link-general,
+.navbar-link-home {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background-color: var(--bg-surface);
+  color: var(--text-muted) !important;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none !important;
 }
 
 .navbar li a:hover {
-    background-color: #798a59;
+  background-color: var(--bg-elevated);
+  color: var(--text-primary) !important;
 }
 
 .navbar li a img {
-    width: 32px;
-    height: 32px;
-    vertical-align: middle;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
 }
 
-.navbar-link-general {
-    padding: 15px 15px 12px 15px;
-    display: inline-block;
-    background-color: #56744b;
+/* ==========================================================================
+   4. Main Content, Post Cards & Article Reading View
+   ========================================================================== */
+
+body:not(#layout) .centered-bottom {
+  padding: 0 !important;
 }
 
-.navbar-link-home {
-    padding: 15px 20px 12px 15px;
-    display: inline-block;
-    background-color: #3e5336
+body:not(#layout) .main-heading {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted) !important;
+  margin: 0 0 10px 0 !important;
 }
 
-.navbar-link-home img {
-    padding: 0px 10px 0px 0px;
-    width: 32px;
-    height: 32px;
-    vertical-align: middle;
+body:not(#layout) .main-heading::before {
+  content: "// ";
+  color: var(--accent-sys);
 }
 
-.navbar_link_social {
-    padding: 10px 0px 10px 0px;
-    background-color: #56744b;
-    text-align: center;
+/* Filter banner (archive / label / search results) */
+body:not(#layout) .post-filter-message {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--accent-sys);
+  color: var(--text-muted) !important;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  margin-bottom: 16px;
+}
+
+body:not(#layout) .post-filter-message a {
+  color: var(--accent-sys) !important;
+  font-weight: 700;
+}
+
+/* Post outer card + 6px L-shaped corner reticles */
+body:not(#layout) #page_body .FeaturedPost,
+body:not(#layout) .Blog .blog-posts .post-outer-container,
+body:not(#layout) div.widget.Blog .blog-posts .post-outer-container {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
+  border-top: 2px solid var(--accent-sys);
+  padding: 24px 28px !important;
+  margin-bottom: 16px !important;
+  position: relative;
+}
+
+@media screen and (max-width: 640px) {
+  body:not(#layout) #page_body .FeaturedPost,
+  body:not(#layout) .Blog .blog-posts .post-outer-container,
+  body:not(#layout) div.widget.Blog .blog-posts .post-outer-container {
+    padding: 18px 16px !important;
+  }
+}
+
+body:not(#layout) .Blog .blog-posts .post-outer-container::before,
+body:not(#layout) .Blog .blog-posts .post-outer-container::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body:not(#layout) .Blog .blog-posts .post-outer-container::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--border-active);
+  border-left: 1px solid var(--border-active);
+}
+
+body:not(#layout) .Blog .blog-posts .post-outer-container::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--border-active);
+  border-right: 1px solid var(--border-active);
+}
+
+body:not(#layout) .post-title,
+body:not(#layout) .post-title a {
+  font-family: var(--font-display) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+  color: var(--text-primary) !important;
+  text-decoration: none !important;
+  margin: 0 0 10px 0 !important;
+}
+
+body:not(#layout) .post-title a:hover {
+  color: var(--accent-sys) !important;
+}
+
+body:not(#layout) .post-header,
+body:not(#layout) .post-header-line-1 {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted) !important;
+  margin-bottom: 14px;
+}
+
+body:not(#layout) .post-header a,
+body:not(#layout) .published {
+  padding-left: 0 !important;
+  color: var(--text-muted) !important;
+  text-decoration: none;
+}
+
+/* Post Body Typography */
+body:not(#layout) .post-body {
+  font-family: var(--font-display) !important;
+  font-size: 15px !important;
+  line-height: 1.72 !important;
+  color: var(--text-body) !important;
+}
+
+body:not(#layout) .post-body p {
+  color: var(--text-body);
+  margin: 0 0 1em 0;
+}
+
+body:not(#layout) .post-body h1,
+body:not(#layout) .post-body h2,
+body:not(#layout) .post-body h3,
+body:not(#layout) .post-body h4 {
+  font-family: var(--font-display) !important;
+  color: var(--text-primary) !important;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 1.6em 0 0.65em 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent-sys);
+}
+
+body:not(#layout) .post-body img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+body:not(#layout) .post-body blockquote {
+  margin: 1.2em 0;
+  padding: 12px 16px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  border-left: 2px solid var(--border-active);
+  color: var(--text-muted);
+}
+
+body:not(#layout) .post-body code,
+body:not(#layout) .post-body pre {
+  font-family: var(--font-mono);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+}
+
+body:not(#layout) .post-body code {
+  font-size: 13px;
+  padding: 2px 5px;
+}
+
+body:not(#layout) .post-body pre {
+  padding: 14px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+body:not(#layout) .post-body pre code {
+  border: none;
+  padding: 0;
+}
+
+/* Feed snippet fade & thumbnail */
+body:not(#layout) .post-snippet .snippet-fade {
+  background: linear-gradient(to left, var(--bg-surface) 0, var(--bg-surface) 25%, rgba(18, 20, 26, 0) 100%) !important;
+  color: var(--text-muted) !important;
+}
+
+body:not(#layout) .post-body .snippet-thumbnail img {
+  border: 1px solid var(--border-hairline);
+  object-fit: cover;
+}
+
+/* Post footer bar, Read More button, Labels & Share popup */
+body:not(#layout) .post-bottom {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body:not(#layout) .post-bottom .comment-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+}
+
+body:not(#layout) .post-bottom .comment-link:hover {
+  color: var(--accent-sys) !important;
+}
+
+body:not(#layout) .post-bottom .comment-link .svg-icon-24 {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+}
+
+body:not(#layout) .post-bottom .comment-link:hover .svg-icon-24 {
+  fill: var(--accent-sys) !important;
+}
+
+body:not(#layout) .jump-link.flat-button.ripple {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+body:not(#layout) .jump-link a,
+body:not(#layout) .blog-pager a,
+body:not(#layout) .flat-button.ripple:not(.jump-link) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px !important;
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border-active) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-decoration: none !important;
+}
+
+body:not(#layout) .jump-link a:hover,
+body:not(#layout) .blog-pager a:hover,
+body:not(#layout) .flat-button.ripple:not(.jump-link):hover {
+  border-color: var(--accent-sys) !important;
+  color: var(--accent-sys) !important;
+}
+
+body:not(#layout) .post-labels a {
+  display: inline-block;
+  padding: 2px 7px;
+  margin-right: 6px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted) !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+body:not(#layout) .post-labels a:hover {
+  border-color: var(--accent-sys);
+  color: var(--accent-sys) !important;
+}
+
+body:not(#layout) .post-share-buttons-top {
+  float: right !important;
+  margin-top: -2px;
+}
+
+body:not(#layout) .post-share-buttons-top .byline.post-share-buttons {
+  width: auto !important;
+}
+
+body:not(#layout) .sharing-button .flat-icon-button {
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  transition:
+    background-color 80ms linear,
+    border-color 80ms linear;
+}
+
+body:not(#layout) .sharing-button:hover .flat-icon-button {
+  background-color: var(--bg-elevated);
+  border-color: var(--accent-sys);
+}
+
+body:not(#layout) .sharing-button .svg-icon-24 {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+}
+
+body:not(#layout) .sharing-button:hover .svg-icon-24 {
+  fill: var(--accent-sys) !important;
+}
+
+body:not(#layout) .share-buttons {
+  background-color: var(--bg-elevated) !important;
+  border: 1px solid var(--border-active) !important;
+  color: var(--text-primary) !important;
+}
+
+body:not(#layout) .share-buttons .sharing-platform-button {
+  color: var(--text-primary) !important;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+body:not(#layout) .share-buttons .sharing-platform-button:hover {
+  background-color: var(--bg-surface) !important;
+  color: var(--accent-sys) !important;
+}
+
+/* Comments Section */
+body:not(#layout) #comments,
+body:not(#layout) section.comments {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
+  padding: 20px 24px !important;
+  margin-top: 16px;
+}
+
+body:not(#layout) #comments h3.title {
+  font-family: var(--font-mono) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-sys) !important;
+  margin: 0 0 14px 0 !important;
+}
+
+body:not(#layout) #comments h3.title::before {
+  content: "// ";
+}
+
+body:not(#layout) .comments .comment-block {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  padding: 12px 14px;
+}
+
+body:not(#layout) .comments .comment-header,
+body:not(#layout) .comments .comment-header a {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary) !important;
+}
+
+body:not(#layout) .comments .comment-content {
+  color: var(--text-body);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   5. Footer (#Attribution1)
+   ========================================================================== */
+
+body:not(#layout) footer.footer,
+body:not(#layout) #Attribution1 {
+  margin: 24px 0 0 0 !important;
+  padding: 14px 16px !important;
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  color: var(--text-muted) !important;
+}
+
+body:not(#layout) #Attribution1 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none;
+  background: transparent !important;
+}
+
+body:not(#layout) .blogger,
+body:not(#layout) .copyright {
+  margin-top: 0 !important;
+  color: var(--text-muted) !important;
+  line-height: 1.5;
+}
+
+body:not(#layout) .blogger svg,
+body:not(#layout) .blogger .blogger-logo {
+  fill: var(--text-muted) !important;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  vertical-align: middle;
+}
+
+body:not(#layout) .blogger a {
+  color: var(--text-muted) !important;
+  text-decoration: none;
+}
+
+body:not(#layout) .blogger a:hover {
+  color: var(--accent-sys) !important;
 }

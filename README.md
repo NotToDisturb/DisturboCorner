@@ -4,7 +4,7 @@
 
 ## Sections & Tools
 
-- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with a desktop-only randomized tool spotlight, uniform section matrix, and links to socials and the external blog ([blog.disturbo.me](https://blog.disturbo.me)).
+- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with top-level `[INDEX]`, `[BLOG]` ([blog.disturbo.me](https://blog.disturbo.me), styled via `public/blog/`), and `[ABOUT]` navigation, desktop-only randomized tool spotlight, uniform section matrix, and social links.
 - **VALORANT Toolkit (`/valorant/*`)**
   - **Email Generator (`/valorant/emails`)** — Create Fracture & Range in-game terminal emails with agent portraits, custom portrait uploads, and `700×350` PNG export.
   - **Dossier Generator (`/valorant/dossiers`)** — Generate Fade and Atlas agent dossier graphics with `700×350` PNG export.
