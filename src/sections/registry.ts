@@ -26,8 +26,24 @@ export interface RouteMetaEntry {
   description: string;
 }
 
+export interface GlobalNavLink {
+  id: 'index' | 'blog' | 'about';
+  label: string;
+  path: string;
+  external?: boolean;
+}
+
+export const SITE_URL = 'https://disturbo.me';
+export const SITE_BRAND_SHORT = 'DISTURBO.ME';
+export const SITE_BRAND_FULL = 'DISTURBO.ME // TOOL_INDEX';
 export const SITE_REPO_URL = 'https://github.com/NotToDisturb/DisturboCorner';
 export const BLOG_URL = 'https://blog.disturbo.me';
+
+export const GLOBAL_NAV_LINKS: readonly GlobalNavLink[] = [
+  { id: 'index', label: '[INDEX]', path: '/' },
+  { id: 'blog', label: '[BLOG]', path: BLOG_URL, external: true },
+  { id: 'about', label: '[ABOUT]', path: '/about' },
+] as const;
 
 export const SOCIAL_LINKS = [
   { code: 'TW', label: 'Twitch', href: 'https://www.twitch.tv/nottodisturb' },

@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
   BLOG_URL,
+  GLOBAL_NAV_LINKS,
   ROUTE_MANIFEST,
   SECTIONS,
+  SITE_BRAND_FULL,
+  SITE_BRAND_SHORT,
   SITE_REPO_URL,
+  SITE_URL,
   SOCIAL_LINKS,
   SPOTLIGHT_TOOLS,
 } from '@/sections/registry';
@@ -19,8 +23,12 @@ describe('sections/registry', () => {
     expect(SECTIONS.map((s) => s.id)).toEqual(['01', '02', '03']);
     expect(SECTIONS.map((s) => s.tag)).toEqual(['[VALORANT]', '[NDS]', '[D&D]']);
     expect(SECTIONS.some((s) => s.tag === '[NDS]' && s.status === 'queued')).toBe(true);
+    expect(SITE_URL).toBe('https://disturbo.me');
+    expect(SITE_BRAND_SHORT).toBe('DISTURBO.ME');
+    expect(SITE_BRAND_FULL).toBe('DISTURBO.ME // TOOL_INDEX');
     expect(SITE_REPO_URL).toBe('https://github.com/NotToDisturb/DisturboCorner');
     expect(BLOG_URL).toBe('https://blog.disturbo.me');
+    expect(GLOBAL_NAV_LINKS.map((link) => link.label)).toEqual(['[INDEX]', '[BLOG]', '[ABOUT]']);
   });
 
   test('SPOTLIGHT_TOOLS only contains live internal tool routes', () => {

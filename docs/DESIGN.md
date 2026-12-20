@@ -39,11 +39,14 @@ GitHub Pages serves static files without server-side URL rewrites. To preserve c
 flowchart LR
     A["vite build"] --> B["dist/index.html + hashed JS/CSS chunks"]
     B --> C["bun run scripts/postbuild.ts"]
-    M["src/sections/registry.ts (ROUTE_MANIFEST)"] --> C
+    M["src/sections/registry.ts (ROUTE_MANIFEST, GLOBAL_NAV_LINKS, SOCIAL_LINKS)"] --> C
+    DS["src/app/design-system.css + scripts/blog/contempo-overrides.css"] --> C
     C --> D["dist/&lt;route&gt;/index.html (HTTP 200 + route meta)"]
     C --> E["dist/404.html (SPA fallback for unknown paths)"]
+    C --> G["dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html}"]
     D --> F["GitHub Pages Deploy"]
     E --> F
+    G --> F
 ```
 
 ### Route Map & Legacy Preservation
@@ -66,10 +69,11 @@ Only the **4 legacy tool paths** are preserved; old `/legal` and `/backgrounds` 
 | `/versions`            | Legacy Redirect                   | Instant redirect → `/valorant/versions` (gets static route shell for HTTP `200`).   |
 | `*` (fallback)         | `HubLayout` (`--accent-sys`)      | Global `404 // SECTOR_NOT_FOUND` with YouTube embed easter egg (`4xf4LgvtP0g`).     |
 
-### External & Blogger Compatibility (`public/`)
+### External & Blogger Compatibility (`dist/blog/` & `public/`)
 
 - `public/CNAME` → `disturbo.me`
-- Preserve `public/blog/blog_navbar.html`, `public/blog/blog_styles.css`, and `public/assets/icons/*` intact so the separate Blogger site (`blog.disturbo.me`) continues working uninterrupted.
+- `scripts/blog/buildBlogAssets.ts` (run by `scripts/postbuild.ts` and `bun run build:blog`) generates `dist/blog/blog_styles.css`, `dist/blog/blog_topbar.html`, and `dist/blog/blog_navbar.html` directly from `src/app/design-system.css`, `src/sections/registry.ts`, and `scripts/blog/contempo-overrides.css`. See [BLOGGER.md](./BLOGGER.md) for the full Blogger setup and Contempo Dark constraints.
+- Preserve `public/assets/icons/*` for backwards compatibility with older external links.
 
 ---
 
@@ -85,11 +89,11 @@ disturbo.me/
 ├── bunfig.toml                    # Bun test preload & 100% line coverage threshold
 ├── playwright.config.ts           # Desktop (1440x900) & Mobile (390x844) E2E config
 ├── docs/
+│   ├── BLOGGER.md                 # External blog.disturbo.me build integration & Blogger setup guide
 │   ├── DESIGN.md                  # SPA architecture, routing & per-page specifications
 │   └── UI_SPEC.md                 # Tactical HUD visual, layout & component kit specification
 ├── public/
 │   ├── CNAME                      # disturbo.me
-│   ├── blog/                      # Preserved legacy navbar/styles hotlinked by Blogger
 │   ├── fonts/                     # DINNext .woff2 files (used exclusively by VALORANT canvases)
 │   └── assets/
 │       ├── icons/                 # Favicon + preserved social icons
@@ -98,7 +102,9 @@ disturbo.me/
 │       ├── portraits/             # Email & Dossier agent PNG portraits
 │       └── soh-script/            # Hollow, solid, speculative, space, unk PNG glyphs
 ├── scripts/
-│   └── postbuild.ts               # Generates dist/<route>/index.html + dist/404.html from ROUTE_MANIFEST
+│   ├── postbuild.ts               # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/*
+│   ├── build-blog.ts              # Standalone CLI entrypoint for bun run build:blog
+│   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css)
 ├── src/
 │   ├── app/
 │   │   ├── main.tsx               # App bootstrap (mountApp / bootstrapApp)

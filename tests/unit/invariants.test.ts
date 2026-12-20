@@ -19,23 +19,26 @@ function walkFiles(dir: string, exts: string[]): string[] {
 }
 
 describe('Repository invariants', () => {
-  test('Blogger compatibility files and CNAME remain intact in public/', () => {
+  test('Blogger compatibility assets, blog generator sources, and CNAME remain intact', () => {
     const preserved = [
       'public/CNAME',
-      'public/blog/blog_navbar.html',
-      'public/blog/blog_styles.css',
       'public/assets/icons/icon.png',
       'public/assets/icons/twitch.png',
       'public/assets/icons/twitter.png',
       'public/assets/icons/youtube.png',
+      'scripts/blog/buildBlogAssets.ts',
+      'scripts/blog/contempo-overrides.css',
     ];
     for (const rel of preserved) {
       expect(existsSync(join(ROOT_DIR, rel))).toBe(true);
     }
   });
 
-  test('src/ contains zero rounded-* classes, blur box-shadows, or border-radius > 0', () => {
-    const files = walkFiles(join(ROOT_DIR, 'src'), ['.ts', '.tsx', '.css']);
+  test('src/ and blog CSS contain zero rounded-* classes, blur box-shadows, or border-radius > 0', () => {
+    const files = [
+      ...walkFiles(join(ROOT_DIR, 'src'), ['.ts', '.tsx', '.css']),
+      join(ROOT_DIR, 'scripts', 'blog', 'contempo-overrides.css'),
+    ];
     const forbidden = /rounded-|box-shadow:(?!\s*none)|border-radius:(?!\s*0px)/g;
     const violations: string[] = [];
 

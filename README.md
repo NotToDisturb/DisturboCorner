@@ -4,7 +4,7 @@
 
 ## Sections & Tools
 
-- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with top-level `[INDEX]`, `[BLOG]` ([blog.disturbo.me](https://blog.disturbo.me), styled via `public/blog/`), and `[ABOUT]` navigation, desktop-only randomized tool spotlight, uniform section matrix, and social links.
+- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with top-level `[INDEX]`, `[BLOG]` ([blog.disturbo.me](https://blog.disturbo.me), assets generated into `dist/blog/` — see [`docs/BLOGGER.md`](docs/BLOGGER.md)), and `[ABOUT]` navigation, desktop-only randomized tool spotlight, uniform section matrix, and social links.
 - **VALORANT Toolkit (`/valorant/*`)**
   - **Email Generator (`/valorant/emails`)** — Create Fracture & Range in-game terminal emails with agent portraits, custom portrait uploads, and `700×350` PNG export.
   - **Dossier Generator (`/valorant/dossiers`)** — Generate Fade and Atlas agent dossier graphics with `700×350` PNG export.
@@ -23,7 +23,7 @@ Legacy tool paths (`/emails`, `/dossiers`, `/soh-script`, `/versions`) redirect 
 - **Styling & UI Primitives:** Tailwind CSS v4 + [Base UI](https://base-ui.com) (`@base-ui/react`) + `class-variance-authority` Tactical HUD kit (`docs/UI_SPEC.md`)
 - **Linting & Formatting:** [Biome](https://biomejs.dev) (`biome.json`)
 - **Testing:** `bun test` (unit/component suite with **100% line coverage** enforced at build time in `bunfig.toml`) + [Playwright](https://playwright.dev) (Desktop `1440×900` & Mobile `390×844` E2E UI suite)
-- **Hosting:** GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`) with static per-route HTML shells (`scripts/postbuild.ts`) for HTTP `200` deep links and accurate OpenGraph previews
+- **Hosting:** GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`) with static per-route HTML shells and generated Blogger assets (`scripts/postbuild.ts`) for HTTP `200` deep links and accurate OpenGraph previews
 
 ## Local Development
 
@@ -43,8 +43,11 @@ bun run format
 # Type-check only
 bun run typecheck
 
-# Full production build (Vite + Biome check + tsc + 100% unit coverage + GitHub Pages route shells)
+# Full production build (Vite + Biome check + tsc + 100% unit coverage + route shells + dist/blog/*)
 bun run build
+
+# Regenerate dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html} standalone
+bun run build:blog
 
 # Preview production dist/ build locally
 bun run preview
@@ -72,10 +75,14 @@ bun run test:all
 ├── bunfig.toml                     # Bun test preload & 100% line coverage threshold
 ├── playwright.config.ts            # Desktop (1440×900) & Mobile (390×844) E2E configuration
 ├── docs/
+│   ├── BLOGGER.md                  # External blog.disturbo.me build integration & Blogger setup guide
 │   ├── DESIGN.md                   # Full SPA architecture & per-page spec
 │   └── UI_SPEC.md                  # Tactical HUD visual, layout & component kit spec
-├── public/                         # CNAME, WOFF2 canvas fonts, portraits/templates/glyphs, Blogger assets
-├── scripts/postbuild.ts            # Generates dist/<route>/index.html + dist/404.html
+├── public/                         # CNAME, WOFF2 canvas fonts, portraits/templates/glyphs, icons
+├── scripts/
+│   ├── postbuild.ts                # Generates dist/<route>/index.html, dist/404.html & triggers dist/blog/*
+│   ├── build-blog.ts               # Standalone CLI entrypoint for bun run build:blog
+│   └── blog/                       # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css)
 ├── src/
 │   ├── app/                        # Entry point, providers, design-system.css
 │   ├── common/                     # Cross-section HUD UI kit, hooks & Canvas utilities
