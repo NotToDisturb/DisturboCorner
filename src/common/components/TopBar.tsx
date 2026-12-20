@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority';
 import { useEffect, useState } from 'react';
 import { ClearIcon, ExternalLinkIcon, MenuIcon } from '@/common/components/Icons';
 import { cn } from '@/common/utils/cn';
-import { BLOG_URL } from '@/sections/registry';
+import { GLOBAL_NAV_LINKS, SITE_BRAND_FULL, SITE_BRAND_SHORT } from '@/sections/registry';
 
 export interface SubNavItem {
   to: string;
@@ -94,8 +94,6 @@ export function TopBar({
     }
   }, [pathname]);
 
-  const isIndexActive = pathname === '/';
-  const isAboutActive = pathname === '/about';
   const closeMenu = () => setMobileMenuOpen(false);
 
   const isSubActive = (item: SubNavItem) =>
@@ -109,9 +107,9 @@ export function TopBar({
             <span className="w-2.5 h-2.5 border border-active bg-elevated inline-flex items-center justify-center shrink-0">
               <span className="w-1 h-1 bg-accent" />
             </span>
-            <span className="font-bold tracking-wider truncate md:hidden">DISTURBO.ME</span>
+            <span className="font-bold tracking-wider truncate md:hidden">{SITE_BRAND_SHORT}</span>
             <span className="font-bold tracking-wider truncate hidden md:inline">
-              DISTURBO.ME // TOOL_INDEX
+              {SITE_BRAND_FULL}
             </span>
           </Link>
 
@@ -127,20 +125,27 @@ export function TopBar({
           aria-label="Global navigation"
           className="hidden md:flex items-stretch h-full font-mono-hud text-xs"
         >
-          <Link to="/" className={globalNavVariants({ active: isIndexActive })}>
-            [INDEX]
-          </Link>
-          <a
-            href={BLOG_URL}
-            target="_blank"
-            rel="noreferrer"
-            className={globalNavVariants({ active: false })}
-          >
-            [BLOG]
-          </a>
-          <Link to="/about" className={globalNavVariants({ active: isAboutActive })}>
-            [ABOUT]
-          </Link>
+          {GLOBAL_NAV_LINKS.map((item) =>
+            item.external ? (
+              <a
+                key={item.id}
+                href={item.path}
+                target="_blank"
+                rel="noreferrer"
+                className={globalNavVariants({ active: false })}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.id}
+                to={item.path}
+                className={globalNavVariants({ active: pathname === item.path })}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="md:hidden">
@@ -185,23 +190,29 @@ export function TopBar({
 
                 <div className="p-2 space-y-1 theme-sys">
                   <div className="px-2 py-1 text-dim">// GLOBAL</div>
-                  <DrawerLink to="/" label="[INDEX]" active={isIndexActive} onSelect={closeMenu} />
-                  <a
-                    href={BLOG_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={closeMenu}
-                    className={drawerLinkVariants({ active: false })}
-                  >
-                    <span>[BLOG]</span>
-                    <ExternalLinkIcon />
-                  </a>
-                  <DrawerLink
-                    to="/about"
-                    label="[ABOUT]"
-                    active={isAboutActive}
-                    onSelect={closeMenu}
-                  />
+                  {GLOBAL_NAV_LINKS.map((item) =>
+                    item.external ? (
+                      <a
+                        key={item.id}
+                        href={item.path}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={closeMenu}
+                        className={drawerLinkVariants({ active: false })}
+                      >
+                        <span>{item.label}</span>
+                        <ExternalLinkIcon />
+                      </a>
+                    ) : (
+                      <DrawerLink
+                        key={item.id}
+                        to={item.path}
+                        label={item.label}
+                        active={pathname === item.path}
+                        onSelect={closeMenu}
+                      />
+                    ),
+                  )}
                 </div>
               </Dialog.Popup>
             </Dialog.Portal>

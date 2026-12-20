@@ -9,6 +9,7 @@
     "format": "bunx biome check --write .",
     "typecheck": "bunx tsc --noEmit",
     "build": "bunx --bun vite build && bunx biome check . && bunx tsc --noEmit && bun test tests/unit tests/components && bun run scripts/postbuild.ts",
+    "build:blog": "bun run scripts/build-blog.ts",
     "preview": "bunx --bun vite preview",
     "test": "bun test tests/unit tests/components",
     "test:unit": "bun test --coverage=false tests/unit",

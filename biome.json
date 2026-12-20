@@ -32,7 +32,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/app/design-system.css"],
+      "includes": ["src/app/design-system.css", "scripts/blog/contempo-overrides.css"],
       "linter": {
         "rules": {
           "complexity": {

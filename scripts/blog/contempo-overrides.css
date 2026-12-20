@@ -1,39 +1,8 @@
 /*
- * blog_styles.css — Tactical HUD / Dark Terminal theme for blog.disturbo.me
- * Aligns Blogger Contempo Dark (variant-indie_dark) with disturbo.me (docs/UI_SPEC.md).
- *
- * Hosted at: https://disturbo.me/blog/blog_styles.css
- * Layout:
- *   - 48px global TopBar (public/blog/blog_topbar.html): DISTURBO.ME // TOOL_INDEX | [INDEX] [BLOG] [ABOUT]
- *   - 250px left rail on desktop (>= 1186px), slide-out drawer on mobile:
- *       1. BlogArchive1 (Blog history) on top
- *       2. HTML1 (public/blog/blog_navbar.html — // LINKS) below Blog history
- *   - Centered editorial reading column over #0a0b0e obsidian 32px blueprint grid
+ * Contempo Dark Tactical HUD override rules (source template for scripts/blog/buildBlogAssets.ts).
+ * :root color & font tokens are injected automatically from src/app/design-system.css at build time.
+ * See docs/BLOGGER.md for Blogger DOM constraints and setup instructions.
  */
-
-:root {
-  color-scheme: dark;
-
-  --bg-canvas: #0a0b0e;
-  --bg-subtle: #0d0f14;
-  --bg-surface: #12141a;
-  --bg-elevated: #1a1d26;
-
-  --border-hairline: #262a36;
-  --border-active: #525b75;
-
-  --text-primary: #f2f4f8;
-  --text-body: #d5dce8;
-  --text-muted: #8a93a6;
-  --text-dim: #525b75;
-
-  --accent-sys: #38bdf8;
-  --section-accent: var(--accent-sys);
-
-  --font-display: "Space Grotesk", "Barlow Condensed", "Bahnschrift", "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", "Consolas", monospace;
-  --topbar-height: 48px;
-}
 
 /* Keep Blogger's Layout editor view untouched */
 body#layout .hud-topbar {
@@ -966,7 +935,12 @@ body:not(#layout) .post-body pre code {
 
 /* Feed snippet fade & thumbnail */
 body:not(#layout) .post-snippet .snippet-fade {
-  background: linear-gradient(to left, var(--bg-surface) 0, var(--bg-surface) 25%, rgba(18, 20, 26, 0) 100%) !important;
+  background: linear-gradient(
+    to left,
+    var(--bg-surface) 0,
+    var(--bg-surface) 25%,
+    rgba(18, 20, 26, 0) 100%
+  ) !important;
   color: var(--text-muted) !important;
 }
 
