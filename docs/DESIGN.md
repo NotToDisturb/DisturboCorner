@@ -43,7 +43,7 @@ flowchart LR
     DS["src/app/design-system.css + scripts/blog/contempo-overrides.css"] --> C
     C --> D["dist/&lt;route&gt;/index.html (HTTP 200 + route meta)"]
     C --> E["dist/404.html (SPA fallback for unknown paths)"]
-    C --> G["dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html}"]
+    C --> G["dist/blog/{blog_styles.css,blog_hud.js}"]
     D --> F["GitHub Pages Deploy"]
     E --> F
     G --> F
@@ -72,7 +72,7 @@ Only the **4 legacy tool paths** are preserved; old `/legal` and `/backgrounds` 
 ### External & Blogger Compatibility (`dist/blog/` & `public/`)
 
 - `public/CNAME` → `disturbo.me`
-- `scripts/blog/buildBlogAssets.ts` (run by `scripts/postbuild.ts` and `bun run build:blog`) generates `dist/blog/blog_styles.css`, `dist/blog/blog_topbar.html`, and `dist/blog/blog_navbar.html` directly from `src/app/design-system.css`, `src/sections/registry.ts`, and `scripts/blog/contempo-overrides.css`. See [BLOGGER.md](./BLOGGER.md) for the full Blogger setup and Contempo Dark constraints.
+- `scripts/blog/buildBlogAssets.ts` (run by `scripts/postbuild.ts` and `bun run build:blog`) generates `dist/blog/blog_styles.css` and `dist/blog/blog_hud.js` directly from `src/app/design-system.css`, `src/sections/registry.ts`, and `scripts/blog/contempo-overrides.css`. See [BLOGGER.md](./BLOGGER.md) for the one-time Blogger `<head>` setup and Contempo Dark constraints.
 - Preserve `public/assets/icons/*` for backwards compatibility with older external links.
 
 ---

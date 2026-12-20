@@ -545,6 +545,7 @@ body:not(#layout) .sidebar-container .sidebar_top {
 }
 
 body:not(#layout) .sidebar-container .widget {
+  box-sizing: border-box !important;
   margin: 0 !important;
   padding: 16px !important;
   background: transparent !important;
@@ -640,7 +641,7 @@ body:not(#layout) #BlogArchive1 ul.posts li a:hover {
   color: var(--accent-sys) !important;
 }
 
-/* Sidebar // LINKS Widget (#HTML1 — public/blog/blog_navbar.html) */
+/* Sidebar // LINKS Widget (#HTML1 — mounted by blog_hud.js) */
 body:not(#layout) #HTML1 {
   padding: 16px !important;
   margin: 0 !important;

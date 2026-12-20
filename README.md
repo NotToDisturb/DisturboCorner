@@ -46,7 +46,7 @@ bun run typecheck
 # Full production build (Vite + Biome check + tsc + 100% unit coverage + route shells + dist/blog/*)
 bun run build
 
-# Regenerate dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html} standalone
+# Regenerate dist/blog/{blog_styles.css,blog_hud.js} standalone
 bun run build:blog
 
 # Preview production dist/ build locally

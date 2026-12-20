@@ -51,7 +51,7 @@ const notFoundHtml = injectRouteMeta(
 );
 await Bun.write(join(DIST_DIR, '404.html'), notFoundHtml);
 
-// Generate Blogger assets (dist/blog/blog_styles.css, blog_topbar.html, blog_navbar.html)
+// Generate Blogger assets (dist/blog/blog_styles.css, dist/blog/blog_hud.js)
 const blogAssets = await writeBlogAssets(join(DIST_DIR, 'blog'));
 
 console.log(

@@ -34,7 +34,7 @@ src/
 
 ### Hard Invariants (Do Not Break)
 
-- **Blogger Compatibility (`blog.disturbo.me`):** Do not remove or rename `public/CNAME`, `public/assets/icons/*`, or the generated output paths `dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html}` produced by `scripts/blog/buildBlogAssets.ts` during `scripts/postbuild.ts`. Keep all Contempo CSS overrides scoped with `body:not(#layout)` and keep generated HTML valid under both strict Blogger XML and HTML5 (see `docs/BLOGGER.md`).
+- **Blogger Compatibility (`blog.disturbo.me`):** Do not remove or rename `public/CNAME`, `public/assets/icons/*`, or the generated output paths `dist/blog/{blog_styles.css,blog_hud.js}` produced by `scripts/blog/buildBlogAssets.ts` during `scripts/postbuild.ts`. Keep all Contempo CSS overrides scoped with `body:not(#layout)` and keep `blog_hud.js` idempotent and guarded against Blogger's Layout editor (`document.body.id === 'layout'`) (see `docs/BLOGGER.md`).
 - **Section-Scoped Legal & Footers:** Riot Games' _"Legal Jibber Jabber"_ disclaimer and `/valorant/legal` belong strictly inside `ValorantLayout` (`/valorant/*`). Never leak Riot disclaimers into `HubLayout` or other game sections.
 - **Legacy Tool Redirects:** Preserve the 4 legacy tool redirects (`/emails`, `/dossiers`, `/soh-script`, `/versions`) and their `ROUTE_MANIFEST` entries so existing external links keep returning HTTP `200` and redirecting to `/valorant/*`.
 - **Spotlight Hygiene:** `SPOTLIGHT_TOOLS` in `src/sections/registry.ts` must only contain live internal tools (never queued stubs or external links).
@@ -64,9 +64,10 @@ src/
 
 ### Updating the External Blog Theme, TopBar, or Social Links (`blog.disturbo.me`)
 
-1. **CSS / Design Tokens:** Edit `src/app/design-system.css` (shared tokens/fonts) or `scripts/blog/contempo-overrides.css` (Contempo Dark rules). `bun run build` regenerates `dist/blog/blog_styles.css` and deploys automatically to `https://disturbo.me/blog/blog_styles.css` on merge to `main` — no Blogger Admin edit needed.
-2. **Global TopBar or Sidebar Links Markup:** Edit `GLOBAL_NAV_LINKS` / `SITE_BRAND_*` or `SOCIAL_LINKS` in `src/sections/registry.ts` (or markup templates in `scripts/blog/buildBlogAssets.ts`). Run `bun run build:blog` to regenerate `dist/blog/blog_topbar.html` and `dist/blog/blog_navbar.html`, and remind the user to paste the updated snippet(s) into Blogger Admin following `docs/BLOGGER.md`.
-3. **Keep Blog Tests Passing:** Update `tests/unit/buildBlogAssets.test.ts` if output structure or required tokens change.
+1. **CSS / Design Tokens:** Edit `src/app/design-system.css` (shared tokens/fonts) or `scripts/blog/contempo-overrides.css` (Contempo Dark rules).
+2. **Global TopBar or Sidebar Links:** Edit `GLOBAL_NAV_LINKS` / `SITE_BRAND_*` or `SOCIAL_LINKS` in `src/sections/registry.ts` (or runtime templates in `scripts/blog/buildBlogAssets.ts`).
+3. **Zero-Touch Deploy:** `bun run build` regenerates `dist/blog/{blog_styles.css,blog_hud.js}` and publishes both to `https://disturbo.me/blog/*` on merge to `main` — no Blogger Admin edit is required once the one-time `<head>` loader from `docs/BLOGGER.md` is installed.
+4. **Keep Blog Tests Passing:** Update `tests/unit/buildBlogAssets.test.ts` if runtime DOM behavior, output structure, or required tokens change.
 
 ## 4. Build, Lint, Coverage & Verification Workflow
 
@@ -83,7 +84,7 @@ bun test                # Full unit + component suite with 100% line coverage en
 bun run test:unit       # Self-contained 1:1 unit tests per pure logic .ts file (tests/unit/)
 bun run test:components # 1:1 React component, layout, page & routing tests (tests/components/)
 bun run build           # Vite build + Biome check + tsc --noEmit + 100% coverage + route shells + dist/blog/*
-bun run build:blog      # Regenerate dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html} standalone
+bun run build:blog      # Regenerate dist/blog/{blog_styles.css,blog_hud.js} standalone
 bun run test:e2e        # Headless Playwright UI suite across Desktop (1440×900) and Mobile (390×844)
 ```
 
@@ -92,7 +93,7 @@ Before finishing any change, verify all of the following:
 1. **Automated Test Gate (`bun run test:all`):** Prefer `bun run test:all` over manual browser inspection to save time and tokens. It enforces:
    - **Biome Lint & Format (`biome.json`):** Zero lint warnings/errors and consistent 2-space single-quote formatting.
    - **100% Line Coverage (`bunfig.toml`):** Enforced at build time (`coverageThreshold = { lines = 1.0 }`) across all non-generated files in `src/` (only `src/generated/**` is excluded), split 1:1 into pure logic unit tests (`tests/unit/<module>.test.ts`) and React component/page tests (`tests/components/<domain>/<Component>.test.tsx`) with shared helpers in `tests/helpers/`, plus `public/` asset/Blogger generator integrity and static design-system lint (zero `rounded-*`, blur `box-shadow`, or `border-radius > 0` across `src/` and `scripts/blog/contempo-overrides.css`).
-   - **Production Build, Route Shells & Blog Assets:** Strict `tsc --noEmit` and `dist/<route>/index.html` + `dist/404.html` + `dist/CNAME` + `dist/blog/{blog_styles.css,blog_topbar.html,blog_navbar.html}` generation.
+   - **Production Build, Route Shells & Blog Assets:** Strict `tsc --noEmit` and `dist/<route>/index.html` + `dist/404.html` + `dist/CNAME` + `dist/blog/{blog_styles.css,blog_hud.js}` generation.
    - **Playwright E2E (`tests/e2e/`):** Desktop (`1440×900`) and Mobile (`390×844`) checks covering zero horizontal overflow, computed `borderRadius === '0px'`, desktop-only Spotlight & fillers, 1:1 `700×350` canvases, mobile preview-above-parameters stacking, Base UI `Dialog` drawer & `Select` keyboard flows, legacy redirects, Riot footer scoping, `/blog/*` asset publication, and zero console/asset errors.
 2. **Keep Tests 1:1 & Coverage at 100%:** Every pure logic `.ts` file gets its own dedicated unit test in `tests/unit/<module>.test.ts`; every React component/layout/page gets its own dedicated test in `tests/components/<domain>/<Component>.test.tsx` (maintaining 100% line coverage); and user-facing flows get E2E assertions in `tests/e2e/`.
 3. **Visual `/browser` Inspection (New Layouts Only):** Reserve interactive `/browser` checks for brand-new visual designs or layout prototypes not yet covered by Playwright.
@@ -106,6 +107,6 @@ Whenever a change alters architecture, UI primitives, user-facing features, or d
 | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`docs/UI_SPEC.md`** | Add or modify reusable components in `src/common/components/ui/` or `src/common/components/`, add/change shared hooks or helpers in `src/common/`, introduce new CSS tokens or utility classes in `src/app/design-system.css`, or change layout/responsive/interaction conventions.      |
 | **`docs/DESIGN.md`**  | Add, rename, or remove routes or legacy redirects; add or significantly change a section or tool's functional specification; alter the folder architecture (`src/`, `scripts/`, `tests/`); change the GitHub Pages `postbuild.ts` pipeline; or add/replace core tech-stack dependencies. |
-| **`docs/BLOGGER.md`** | Change `scripts/blog/*` asset generation, Blogger Contempo Dark CSS overrides, global nav tabs (`GLOBAL_NAV_LINKS`), sidebar `SOCIAL_LINKS`, or manual Blogger Theme/Layout setup steps.                                                                                                 |
+| **`docs/BLOGGER.md`** | Change `scripts/blog/*` asset generation, Blogger Contempo Dark CSS overrides, `blog_hud.js` runtime mounting, global nav tabs (`GLOBAL_NAV_LINKS`), sidebar `SOCIAL_LINKS`, or the one-time Blogger `<head>` loader.                                                                    |
 | **`README.md`**       | Add or activate a new domain section or user-facing tool, add/change `package.json` scripts or local setup requirements, change the tech stack, or change top-level repository directories.                                                                                              |
 | **`AGENTS.md`**       | Add or relax hard invariants, introduce new recurring change recipes/conventions, change linting/coverage/testing/CI gates, or add new documentation files.                                                                                                                              |
