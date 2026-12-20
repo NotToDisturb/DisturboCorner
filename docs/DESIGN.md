@@ -257,3 +257,7 @@ Every build (`bun run build`) and CI run (`.github/workflows/deploy.yml`) enforc
 4. **100% Line Coverage:** `bun test tests/unit tests/components` enforces `coverageThreshold = { lines = 1.0 }` (`bunfig.toml`) across all non-generated files in `src/`, plus `public/` asset/Blogger integrity and static design-system lint.
 5. **Static Route Shells:** `bun run scripts/postbuild.ts` emits `dist/<route>/index.html` for all `ROUTE_MANIFEST` entries + `dist/404.html`.
 6. **Playwright E2E (`bun run test:e2e`):** Verifies Desktop (`1440×900`) and Mobile (`390×844`) layouts, computed `borderRadius === '0px'`, zero horizontal overflow, 1:1 `700×350` canvases, mobile preview-first stacking, Base UI `Dialog`/`Select` keyboard flows, legacy redirects, Riot footer scoping, and zero console/asset errors.
+
+### Branch & PR Hygiene
+
+- **Delete Branches on Merge:** Delete feature/fix branches (both remote and local) as soon as their PR is merged into `main` so the repository stays free of stale branches.
