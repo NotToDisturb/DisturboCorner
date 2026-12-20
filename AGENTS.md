@@ -84,6 +84,7 @@ Before finishing any change, verify all of the following:
    - **Playwright E2E (`tests/e2e/`):** Desktop (`1440×900`) and Mobile (`390×844`) checks covering zero horizontal overflow, computed `borderRadius === '0px'`, desktop-only Spotlight & fillers, 1:1 `700×350` canvases, mobile preview-above-parameters stacking, Base UI `Dialog` drawer & `Select` keyboard flows, legacy redirects, Riot footer scoping, and zero console/asset errors.
 2. **Keep Tests 1:1 & Coverage at 100%:** Every pure logic `.ts` file gets its own dedicated unit test in `tests/unit/<module>.test.ts`; every React component/layout/page gets its own dedicated test in `tests/components/<domain>/<Component>.test.tsx` (maintaining 100% line coverage); and user-facing flows get E2E assertions in `tests/e2e/`.
 3. **Visual `/browser` Inspection (New Layouts Only):** Reserve interactive `/browser` checks for brand-new visual designs or layout prototypes not yet covered by Playwright.
+4. **Branch Cleanup on Merge:** Delete feature/fix branches (remote and local) as PRs are merged into `main`.
 
 ## 5. Documentation Maintenance
 
