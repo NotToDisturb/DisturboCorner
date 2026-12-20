@@ -114,16 +114,11 @@ test.describe('Hub, redirects & site-wide UI invariants', () => {
     expect(stylesText).toContain('--bg-canvas: #0a0b0e;');
     expect(stylesText).toContain('.hud-topbar');
 
-    const topbarRes = await request.get('/blog/blog_topbar.html');
-    expect(topbarRes.status()).toBe(200);
-    const topbarText = await topbarRes.text();
-    expect(topbarText).toContain('DISTURBO.ME // TOOL_INDEX');
-    expect(topbarText).toContain("aria-current='page'");
-
-    const navbarRes = await request.get('/blog/blog_navbar.html');
-    expect(navbarRes.status()).toBe(200);
-    const navbarText = await navbarRes.text();
-    expect(navbarText).toContain('// LINKS');
-    expect(navbarText).toContain('GITHUB');
+    const hudRes = await request.get('/blog/blog_hud.js');
+    expect(hudRes.status()).toBe(200);
+    const hudText = await hudRes.text();
+    expect(hudText).toContain('DISTURBO.ME // TOOL_INDEX');
+    expect(hudText).toContain('// LINKS');
+    expect(hudText).toContain('GITHUB');
   });
 });

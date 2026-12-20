@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,9 +11,10 @@ import {
   SOCIAL_LINKS,
 } from '@/sections/registry';
 import {
-  buildBlogNavbar,
+  buildBlogHudScript,
+  buildBlogLinksMarkup,
   buildBlogStyles,
-  buildBlogTopbar,
+  buildBlogTopbarMarkup,
   extractHudTokens,
   writeBlogAssets,
 } from '../../scripts/blog/buildBlogAssets';
@@ -24,6 +25,11 @@ const OVERRIDES_CSS = readFileSync(
   join(ROOT_DIR, 'scripts', 'blog', 'contempo-overrides.css'),
   'utf8',
 );
+
+afterEach(() => {
+  document.body.id = '';
+  document.body.innerHTML = '';
+});
 
 describe('scripts/blog/buildBlogAssets', () => {
   test('extractHudTokens reads canonical Tactical HUD colors and font stacks from design-system.css', () => {
@@ -61,47 +67,97 @@ describe('scripts/blog/buildBlogAssets', () => {
     expect(css).not.toMatch(/border-radius:(?!\s*0px)/);
   });
 
-  test('buildBlogTopbar generates XML/HTML5-safe global TopBar synced with GLOBAL_NAV_LINKS', () => {
-    const html = buildBlogTopbar();
-    expect(html).toContain(`href='${SITE_URL}'`);
-    expect(html).toContain(SITE_BRAND_SHORT);
-    expect(html).toContain(SITE_BRAND_FULL);
-    expect(html).toContain(`<span class='hud-topbar-dot'></span>`);
-    expect(html).toContain(
-      `<a aria-current='page' class='hud-topbar-link is-active' href='${BLOG_URL}'>[BLOG]</a>`,
+  test('buildBlogTopbarMarkup and buildBlogLinksMarkup sync with registry constants', () => {
+    const topbar = buildBlogTopbarMarkup();
+    expect(topbar).toContain(`href="${SITE_URL}"`);
+    expect(topbar).toContain(SITE_BRAND_SHORT);
+    expect(topbar).toContain(SITE_BRAND_FULL);
+    expect(topbar).toContain('<span class="hud-topbar-dot"></span>');
+    expect(topbar).toContain(
+      `<a aria-current="page" class="hud-topbar-link is-active" href="${BLOG_URL}">[BLOG]</a>`,
     );
-
     for (const item of GLOBAL_NAV_LINKS) {
-      expect(html).toContain(`>${item.label}</a>`);
+      expect(topbar).toContain(`>${item.label}</a>`);
     }
 
-    // Strict Blogger XML safety: no unescaped ampersands or self-closing span tags
-    expect(html).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/);
-    expect(html).not.toMatch(/<span[^>]*\/>/);
-  });
-
-  test('buildBlogNavbar generates sidebar // LINKS synced with SOCIAL_LINKS', () => {
-    const html = buildBlogNavbar();
-    expect(html).toContain('// LINKS');
+    const links = buildBlogLinksMarkup();
+    expect(links).toContain('// LINKS');
     for (const link of SOCIAL_LINKS) {
-      expect(html).toContain(`href="${link.href}"`);
-      expect(html).toContain(`<span>${link.label.toUpperCase()}</span>`);
+      expect(links).toContain(`href="${link.href}"`);
+      expect(links).toContain(`<span>${link.label.toUpperCase()}</span>`);
     }
-    expect(html).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;)/);
   });
 
-  test('writeBlogAssets writes blog_styles.css, blog_topbar.html, and blog_navbar.html', async () => {
+  test('buildBlogHudScript mounts TopBar, replaces #HTML1, opens #BlogArchive1, and stays idempotent', () => {
+    document.body.innerHTML = `
+      <aside class="sidebar-container">
+        <div class="sidebar_top_wrapper">
+          <div class="sidebar_top">
+            <div class="widget HTML" id="HTML1">
+              <div class="widget-content"><ul class="navbar"><li>Legacy</li></ul></div>
+            </div>
+          </div>
+        </div>
+        <div class="sidebar_bottom" id="sidebar_bottom">
+          <div class="widget BlogArchive" id="BlogArchive1">
+            <details class="collapsible"><summary>Blog history</summary></details>
+          </div>
+        </div>
+      </aside>
+      <div class="page_body"></div>
+    `;
+
+    const script = buildBlogHudScript();
+    new Function(script)();
+
+    // TopBar mounted as first child of body
+    const topbar = document.body.firstElementChild;
+    expect(topbar?.matches('header.hud-topbar')).toBe(true);
+    expect(topbar?.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe(BLOG_URL);
+
+    // #HTML1 replaced with // LINKS
+    const html1Links = document.querySelectorAll('#HTML1 .hud-links-item');
+    expect(html1Links.length).toBe(SOCIAL_LINKS.length);
+
+    // #BlogArchive1 opened by default
+    const details = document.querySelector('#BlogArchive1 details') as HTMLDetailsElement;
+    expect(details.open).toBe(true);
+
+    // Re-running is idempotent (still exactly 1 TopBar)
+    new Function(script)();
+    expect(document.querySelectorAll('header.hud-topbar').length).toBe(1);
+  });
+
+  test('buildBlogHudScript creates #HTML1 automatically when missing and skips body#layout', () => {
+    const script = buildBlogHudScript();
+
+    // Missing #HTML1: appends widget into .sidebar-container .sidebar_top
+    document.body.innerHTML =
+      '<aside class="sidebar-container"><div class="sidebar_top"></div></aside>';
+    new Function(script)();
+    expect(document.querySelectorAll('#HTML1 .hud-links-item').length).toBe(SOCIAL_LINKS.length);
+
+    // Blogger Layout editor (body#layout): untouched
+    document.body.id = 'layout';
+    document.body.innerHTML = '<div id="layout-editor"></div>';
+    new Function(script)();
+    expect(document.querySelector('header.hud-topbar')).toBeNull();
+    expect(document.querySelector('#HTML1')).toBeNull();
+  });
+
+  test('writeBlogAssets writes only blog_styles.css and blog_hud.js', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'disturbo-blog-test-'));
     try {
       const files = await writeBlogAssets(dir);
-      expect(files).toHaveLength(3);
+      expect(files).toHaveLength(2);
       for (const file of files) {
         expect(existsSync(file)).toBe(true);
         expect(readFileSync(file, 'utf8').length).toBeGreaterThan(100);
       }
       expect(existsSync(join(dir, 'blog_styles.css'))).toBe(true);
-      expect(existsSync(join(dir, 'blog_topbar.html'))).toBe(true);
-      expect(existsSync(join(dir, 'blog_navbar.html'))).toBe(true);
+      expect(existsSync(join(dir, 'blog_hud.js'))).toBe(true);
+      expect(existsSync(join(dir, 'blog_topbar.html'))).toBe(false);
+      expect(existsSync(join(dir, 'blog_navbar.html'))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
