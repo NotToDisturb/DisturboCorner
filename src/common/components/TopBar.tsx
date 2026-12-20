@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { cva } from 'class-variance-authority';
 import { useEffect, useState } from 'react';
-import { ClearIcon, ExternalLinkIcon, MenuIcon } from '@/common/components/Icons';
+import { ClearIcon, MenuIcon } from '@/common/components/Icons';
 import { cn } from '@/common/utils/cn';
 import { GLOBAL_NAV_LINKS, SITE_BRAND_FULL, SITE_BRAND_SHORT } from '@/sections/registry';
 
@@ -127,13 +127,7 @@ export function TopBar({
         >
           {GLOBAL_NAV_LINKS.map((item) =>
             item.external ? (
-              <a
-                key={item.id}
-                href={item.path}
-                target="_blank"
-                rel="noreferrer"
-                className={globalNavVariants({ active: false })}
-              >
+              <a key={item.id} href={item.path} className={globalNavVariants({ active: false })}>
                 {item.label}
               </a>
             ) : (
@@ -195,13 +189,10 @@ export function TopBar({
                       <a
                         key={item.id}
                         href={item.path}
-                        target="_blank"
-                        rel="noreferrer"
                         onClick={closeMenu}
                         className={drawerLinkVariants({ active: false })}
                       >
                         <span>{item.label}</span>
-                        <ExternalLinkIcon />
                       </a>
                     ) : (
                       <DrawerLink

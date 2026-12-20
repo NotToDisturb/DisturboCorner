@@ -7,14 +7,15 @@ describe('TopBar', () => {
   test('renders Hub TopBar and navigates via Base UI mobile Dialog drawer', async () => {
     const { router } = renderWithRouter(<TopBar />, '/about');
     await waitFor(() => expect(screen.getByText('[ABOUT]')).toBeTruthy());
-    expect(screen.getByRole('link', { name: '[BLOG]' }).getAttribute('href')).toBe(
-      'https://blog.disturbo.me',
-    );
+    const desktopBlogLink = screen.getByRole('link', { name: '[BLOG]' });
+    expect(desktopBlogLink.getAttribute('href')).toBe('https://blog.disturbo.me');
+    expect(desktopBlogLink.getAttribute('target')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Open navigation menu/i }));
     const dialog = await screen.findByRole('dialog');
     const drawerLinks = dialog.querySelectorAll('a');
     expect(drawerLinks[1]?.getAttribute('href')).toBe('https://blog.disturbo.me');
+    expect(drawerLinks[1]?.getAttribute('target')).toBeNull();
     fireEvent.click(drawerLinks[0]);
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   });
