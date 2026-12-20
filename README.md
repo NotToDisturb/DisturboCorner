@@ -10,8 +10,8 @@
   - **Dossier Generator (`/valorant/dossiers`)** — Generate Fade and Atlas agent dossier graphics with `700×350` PNG export.
   - **SoH Script Translator (`/valorant/soh-script`)** — Bidirectional Scions of Hourglass symbol translator with a virtual symbol keyboard (QWERTY/ABC layouts, 3-state Shift/Caps, speculative glyph toggle) and PNG export.
   - **Version Utils (`/valorant/versions`)** — Live manifest archive search, range-aware Unreal Engine / FModel version target resolver, and VALORANT AES key lookup.
+- **Nintendo DS (`[NDS]`, Queued)** — Reserved section slot for flashcard history, firmware archiving, investigations, and lost media.
 - **D&D Tools (Queued)** — Reserved section slot for upcoming tabletop generators and campaign utilities.
-- **Nintendo DS Tools (`[NDS]`, Queued)** — Reserved section slot for upcoming Nintendo DS utilities and handheld tools.
 
 Legacy tool paths (`/emails`, `/dossiers`, `/soh-script`, `/versions`) redirect seamlessly to `/valorant/*`.
 
