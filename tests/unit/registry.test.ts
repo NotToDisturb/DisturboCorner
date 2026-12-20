@@ -16,6 +16,8 @@ describe('sections/registry', () => {
     expect(SECTIONS.some((s) => s.status === 'live')).toBe(true);
     expect(SECTIONS.some((s) => s.status === 'queued')).toBe(true);
     expect(SECTIONS.some((s) => s.status === 'external')).toBe(true);
+    expect(SECTIONS.map((s) => s.id)).toEqual(['01', '02', '03', '04']);
+    expect(SECTIONS.map((s) => s.tag)).toEqual(['[VALORANT]', '[NDS]', '[D&D]', '[BLOG]']);
     expect(SECTIONS.some((s) => s.tag === '[NDS]' && s.status === 'queued')).toBe(true);
     expect(SITE_REPO_URL).toBe('https://github.com/NotToDisturb/DisturboCorner');
   });

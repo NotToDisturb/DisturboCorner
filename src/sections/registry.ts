@@ -49,6 +49,17 @@ export const SECTIONS: SectionDefinition[] = [
   },
   {
     id: '02',
+    tag: '[NDS]',
+    title: 'Nintendo DS',
+    path: '/nds',
+    displayPath: '/NDS',
+    accentClass: 'theme-nds',
+    meta: 'QUEUED',
+    status: 'queued',
+    desc: 'Flashcard history, firmware archiving, investigations, and lost media. Pending initial module release.',
+  },
+  {
+    id: '03',
     tag: '[D&D]',
     title: 'Dungeons & Dragons',
     path: '/dnd',
@@ -59,7 +70,7 @@ export const SECTIONS: SectionDefinition[] = [
     desc: 'Tabletop utilities, encounter helpers, and campaign generators. Pending initial module release.',
   },
   {
-    id: '03',
+    id: '04',
     tag: '[BLOG]',
     title: 'Blog',
     path: 'https://blog.disturbo.me',
@@ -68,17 +79,6 @@ export const SECTIONS: SectionDefinition[] = [
     meta: 'EXTERNAL ↗',
     status: 'external',
     desc: 'Lore write-ups, game file discoveries, and long-form notes (currently hosted on Blogger).',
-  },
-  {
-    id: '04',
-    tag: '[NDS]',
-    title: 'Nintendo DS',
-    path: '/nds',
-    displayPath: '/NDS',
-    accentClass: 'theme-nds',
-    meta: 'QUEUED',
-    status: 'queued',
-    desc: 'Nintendo DS utilities, game-file helpers, and handheld tools. Pending initial module release.',
   },
 ];
 
