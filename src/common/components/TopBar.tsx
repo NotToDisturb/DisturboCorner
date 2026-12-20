@@ -2,8 +2,9 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Link, useRouterState } from '@tanstack/react-router';
 import { cva } from 'class-variance-authority';
 import { useEffect, useState } from 'react';
-import { ClearIcon, MenuIcon } from '@/common/components/Icons';
+import { ClearIcon, ExternalLinkIcon, MenuIcon } from '@/common/components/Icons';
 import { cn } from '@/common/utils/cn';
+import { BLOG_URL } from '@/sections/registry';
 
 export interface SubNavItem {
   to: string;
@@ -129,6 +130,14 @@ export function TopBar({
           <Link to="/" className={globalNavVariants({ active: isIndexActive })}>
             [INDEX]
           </Link>
+          <a
+            href={BLOG_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={globalNavVariants({ active: false })}
+          >
+            [BLOG]
+          </a>
           <Link to="/about" className={globalNavVariants({ active: isAboutActive })}>
             [ABOUT]
           </Link>
@@ -177,6 +186,16 @@ export function TopBar({
                 <div className="p-2 space-y-1 theme-sys">
                   <div className="px-2 py-1 text-dim">// GLOBAL</div>
                   <DrawerLink to="/" label="[INDEX]" active={isIndexActive} onSelect={closeMenu} />
+                  <a
+                    href={BLOG_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={closeMenu}
+                    className={drawerLinkVariants({ active: false })}
+                  >
+                    <span>[BLOG]</span>
+                    <ExternalLinkIcon />
+                  </a>
                   <DrawerLink
                     to="/about"
                     label="[ABOUT]"

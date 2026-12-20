@@ -27,6 +27,7 @@ export interface RouteMetaEntry {
 }
 
 export const SITE_REPO_URL = 'https://github.com/NotToDisturb/DisturboCorner';
+export const BLOG_URL = 'https://blog.disturbo.me';
 
 export const SOCIAL_LINKS = [
   { code: 'TW', label: 'Twitch', href: 'https://www.twitch.tv/nottodisturb' },
@@ -68,17 +69,6 @@ export const SECTIONS: SectionDefinition[] = [
     meta: 'QUEUED',
     status: 'queued',
     desc: 'Tabletop utilities, encounter helpers, and campaign generators. Pending initial module release.',
-  },
-  {
-    id: '04',
-    tag: '[BLOG]',
-    title: 'Blog',
-    path: 'https://blog.disturbo.me',
-    displayPath: 'BLOG.DISTURBO.ME',
-    accentClass: 'theme-sys',
-    meta: 'EXTERNAL ↗',
-    status: 'external',
-    desc: 'Lore write-ups, game file discoveries, and long-form notes (currently hosted on Blogger).',
   },
 ];
 

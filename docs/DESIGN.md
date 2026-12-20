@@ -172,7 +172,7 @@ All pages strictly enforce [UI_SPEC.md](./UI_SPEC.md):
 - **Geometry & Motion:** Global `border-radius: 0px`, zero blur shadows, `80ms linear` mechanical hover/active snaps, `6px` corner reticles on major containers, sharp `1.5px` mitered SVG icons.
 - **Typography:** Display (`Space Grotesk` / `Barlow Condensed`), Monospace HUD (`JetBrains Mono` / `IBM Plex Mono`) with `tabular-nums` on all counters, dates, versions, and manifests. `DINNext` `.woff2` is loaded strictly for VALORANT in-game `<canvas>` rendering.
 - **Top Telemetry Bar (`48px`) & Responsive Nav:**
-  - Desktop (`>= md`): Left brand/breadcrumb (`DISTURBO.ME // TOOL_INDEX` + `/ [VALORANT]` when inside VALORANT) and right stable global links (`[INDEX]`, `[ABOUT]`). Domain sections mount a compact sub-nav bar directly beneath.
+  - Desktop (`>= md`): Left brand/breadcrumb (`DISTURBO.ME // TOOL_INDEX` + `/ [VALORANT]` when inside VALORANT) and right stable global links (`[INDEX]`, `[BLOG]` → `https://blog.disturbo.me`, `[ABOUT]`). Domain sections mount a compact sub-nav bar directly beneath.
   - Mobile (`< md`): Global links and active section sub-nav collapse into a single discrete `48×48px` `[≡]` / `[✕]` toggle on the right edge of the top bar, opening a sharp `1px`-bordered vertical drawer (no horizontal scrolling nav strips).
 - **Section-Owned Footers:** Hub pages display a clean neutral footer (`DISTURBO.ME // HUB`). Riot Games' _"Legal Jibber Jabber"_ disclaimer appears **exclusively** in `ValorantLayout`'s footer across `/valorant/*`.
 
@@ -189,8 +189,7 @@ All pages strictly enforce [UI_SPEC.md](./UI_SPEC.md):
     1. `[VALORANT]` (`#FF4655`, `04 TOOLS`) → navigates to `/valorant`.
     2. `[NDS]` (`#34D399`, `QUEUED`) → **locked / non-interactive card** for Nintendo DS flashcard history, firmware archiving, investigations, and lost media.
     3. `[D&D]` (`#E5A93B`, `QUEUED`) → **locked / non-interactive card** (visually dimmed cursor/affordance, aligned in the matrix, no active route yet until the first D&D tool ships).
-    4. `[BLOG]` (`#38BDF8`, `EXTERNAL ↗`) → opens `https://blog.disturbo.me` in a new tab.
-  - Because `4` sections leave `2` open slots in the 3-column desktop matrix, `getFillerVariants(4, 3)` automatically pads the row with aligned, non-interactive, diagonal-hatched `404 // SECTOR_NOT_FOUND` and `503 // SERVICE_UNAVAILABLE` filler cells (omitted on mobile).
+  - The 3 project sections fill a complete 3-column desktop row with zero filler cells; whenever future sections produce an uneven row, `getFillerVariants(count, 3)` automatically pads the remainder with non-interactive `404 // SECTOR_NOT_FOUND` and `503 // SERVICE_UNAVAILABLE` filler cells (omitted on mobile).
   - **AI Disclaimer Strip:** Compact `[NOTE // AI_ASSISTED_BUILD]` blueprint panel at the bottom of the Hub page disclosing AI-assisted code/UI development with a human in the loop, linking directly to `/about#ai-stance`.
 
 - **About (`/about`):**
