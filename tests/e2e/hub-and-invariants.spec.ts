@@ -35,11 +35,12 @@ test.describe('Hub, redirects & site-wide UI invariants', () => {
     await expect(page.locator('footer')).toContainText('DISTURBO.ME // HUB');
     await expect(page.locator('footer')).not.toContainText('Legal Jibber Jabber');
 
-    // Locked D&D and NDS cards, repo link & AI disclaimer
+    // Locked D&D and NDS cards, Blog section card, repo link & AI disclaimer
     await expect(
       page.locator('[aria-disabled="true"]', { hasText: 'Dungeons & Dragons' }),
     ).toBeVisible();
     await expect(page.locator('[aria-disabled="true"]', { hasText: 'Nintendo DS' })).toBeVisible();
+    await expect(page.locator('main a[href="https://blog.disturbo.me"]')).toBeVisible();
     await expect(
       page.locator('a[href="https://github.com/NotToDisturb/DisturboCorner"]').first(),
     ).toBeVisible();
