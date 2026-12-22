@@ -64,7 +64,7 @@ src/
 
 ### Updating the External Blog Theme, TopBar, or Social Links (`blog.disturbo.me`)
 
-1. **CSS / Design Tokens:** Edit `src/app/design-system.css` (shared tokens/fonts) or `scripts/blog/contempo-overrides.css` (Contempo Dark rules).
+1. **CSS / Design Tokens:** Edit `src/app/design-system.css` (shared tokens/fonts) or `scripts/blog/contempo-overrides.css` (Contempo Dark rules). When changing a font family or weight, update both the Google Fonts link in `index.html` and `BLOG_FONTS_URL` in `scripts/blog/buildBlogAssets.ts`.
 2. **Global TopBar or Sidebar Links:** Edit `GLOBAL_NAV_LINKS` / `SITE_BRAND_*` or `SOCIAL_LINKS` in `src/sections/registry.ts` (or runtime templates in `scripts/blog/buildBlogAssets.ts`).
 3. **Zero-Touch Deploy:** `bun run build` regenerates `dist/blog/{blog_styles.css,blog_hud.js}` and publishes both to `https://disturbo.me/blog/*` on merge to `main` — no Blogger Admin edit is required once the one-time `<head>` loader from `docs/BLOGGER.md` is installed.
 4. **Keep Blog Tests Passing:** Update `tests/unit/buildBlogAssets.test.ts` if runtime DOM behavior, output structure, or required tokens change.

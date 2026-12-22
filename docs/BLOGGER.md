@@ -1,7 +1,7 @@
 # BLOGGER INTEGRATION GUIDE: `blog.disturbo.me`
 
 > [!IMPORTANT]
-> `blog.disturbo.me` is hosted externally on **Blogger** (Contempo Dark theme, `version-1-3-3 variant-indie_dark`) rather than inside the `disturbo.me` SPA. This repository is the **single source of truth** for its Tactical HUD stylesheet and runtime HUD bootstrap script (`dist/blog/blog_styles.css` and `dist/blog/blog_hud.js`), published automatically via GitHub Pages. After the one-time 5-line `<head>` setup in Blogger, **all future CSS, TopBar, and sidebar link updates deploy automatically with zero Blogger Admin edits**.
+> `blog.disturbo.me` is hosted externally on **Blogger** (Contempo Dark theme, `version-1-3-3 variant-indie_dark`) rather than inside the `disturbo.me` SPA. This repository is the **single source of truth** for its Tactical HUD stylesheet and runtime HUD bootstrap script (`dist/blog/blog_styles.css` and `dist/blog/blog_hud.js`), published automatically via GitHub Pages. After the one-time 4-line `<head>` setup in Blogger, **all future CSS, TopBar, and sidebar link updates deploy automatically with zero Blogger Admin edits**.
 
 ---
 
@@ -105,5 +105,5 @@ bun run build
 
 - `tests/unit/buildBlogAssets.test.ts` verifies token extraction from `src/app/design-system.css`, sync with `GLOBAL_NAV_LINKS` and `SOCIAL_LINKS`, runtime DOM mounting/idempotency/`#HTML1` fallback/`body#layout` safety of `blog_hud.js`, and file emission.
 - `tests/e2e/hub-and-invariants.spec.ts` asserts `/blog/blog_styles.css` and `/blog/blog_hud.js` are served with HTTP `200` from the built `dist/` bundle.
-- For visual verification before merging, fetch live HTML from `https://blog.disturbo.me/` (and a post URL), strip legacy Add CSS, inject the 5 `<head>` tags pointing at local `dist/blog/blog_styles.css` and `dist/blog/blog_hud.js`, and inspect desktop (`1440x900`) and mobile (`390x844`) renders.
+- For visual verification before merging, fetch live HTML from `https://blog.disturbo.me/` (and a post URL), strip legacy Add CSS, inject the 4 `<head>` tags pointing at local `dist/blog/blog_styles.css` and `dist/blog/blog_hud.js`, and inspect desktop (`1440x900`) and mobile (`390x844`) renders. Check a full post, not just the home page: confirm Space Grotesk and JetBrains Mono load, and that the page has no horizontal scroll.
 - GitHub Pages serves `blog_styles.css` and `blog_hud.js` with `Cache-Control: max-age=600` (10 minutes); hard-refresh (`Ctrl+Shift+R`) after a deploy to verify live updates immediately.
