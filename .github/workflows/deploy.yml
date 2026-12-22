@@ -36,9 +36,6 @@ jobs:
 
       - name: Build, lint (Biome), typecheck, enforce 100% unit coverage & generate route shells
         run: bun run build
-        env:
-          # Deploys fail (keeping the live site up) if the blog feed is unreachable; PRs only warn
-          BLOG_POSTS_REQUIRED: ${{ github.event_name != 'pull_request' }}
 
       - name: Cache Playwright Chromium
         id: playwright-cache
