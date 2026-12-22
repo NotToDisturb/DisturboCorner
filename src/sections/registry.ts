@@ -12,11 +12,18 @@ export interface SectionDefinition {
   desc: string;
 }
 
-export interface SpotlightTool {
+export interface SpotlightItem {
   sectionTag: string;
   accentClass: string;
   name: string;
   path: string;
+  desc: string;
+  external?: boolean;
+}
+
+export interface BlogPost {
+  title: string;
+  url: string;
   desc: string;
 }
 
@@ -99,8 +106,9 @@ export const SECTIONS: SectionDefinition[] = [
   },
 ];
 
-// Strictly live internal tools (never queued stubs or external links)
-export const SPOTLIGHT_TOOLS: SpotlightTool[] = [
+// Strictly live internal tools (never queued stubs or external links).
+// Blog posts join them at build time in src/sections/hub/data/spotlightPool.ts.
+export const SPOTLIGHT_TOOLS: SpotlightItem[] = [
   {
     sectionTag: '[VALORANT]',
     accentClass: 'theme-val',

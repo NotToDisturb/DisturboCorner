@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { buildSpotlightPool } from '@/sections/hub/data/spotlightPool';
 import { HomePage } from '@/sections/hub/pages/HomePage';
 import { SECTIONS } from '@/sections/registry';
 import { renderWithRouter } from '../../helpers/renderWithRouter';
@@ -23,6 +24,18 @@ describe('HomePage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /REROLL/i }));
     expect(screen.getByText('// SPOTLIGHT · RANDOMIZED MODULES')).toBeTruthy();
+  });
+
+  test('renders blog posts in the Spotlight as same-tab links', async () => {
+    const url = 'https://blog.disturbo.me/2023/01/post.html';
+    const pool = buildSpotlightPool([{ title: 'Test Post', url, desc: 'First line.' }]);
+    renderWithRouter(<HomePage spotlightPool={pool.slice(-2)} />, '/');
+
+    const postCard = await screen.findByRole('link', { name: /Test Post/ });
+    expect(postCard.getAttribute('href')).toBe(url);
+    expect(postCard.getAttribute('target')).toBeNull();
+    expect(postCard.textContent).toContain('[BLOG]');
+    expect(postCard.textContent).toContain('First line.');
   });
 
   test('omits desktop fillers when section count fills complete 3-column rows', async () => {

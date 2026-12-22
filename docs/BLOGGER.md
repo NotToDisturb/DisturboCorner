@@ -107,3 +107,17 @@ bun run build
 - `tests/e2e/hub-and-invariants.spec.ts` asserts `/blog/blog_styles.css` and `/blog/blog_hud.js` are served with HTTP `200` from the built `dist/` bundle.
 - For visual verification before merging, fetch live HTML from `https://blog.disturbo.me/` (and a post URL), strip legacy Add CSS, inject the 4 `<head>` tags pointing at local `dist/blog/blog_styles.css` and `dist/blog/blog_hud.js`, and inspect desktop (`1440x900`) and mobile (`390x844`) renders. Check a full post, not just the home page: confirm Space Grotesk and JetBrains Mono load, and that the page has no horizontal scroll.
 - GitHub Pages serves `blog_styles.css` and `blog_hud.js` with `Cache-Control: max-age=600` (10 minutes); hard-refresh (`Ctrl+Shift+R`) after a deploy to verify live updates immediately.
+
+---
+
+## 5. Blog Posts in the Hub Spotlight
+
+The Home Hub Spotlight mixes blog posts with the live tools. Data flows one way, at build time:
+
+1. `vite.config.ts` calls `fetchBlogPosts()` (`scripts/blog/fetchBlogPosts.ts`), which reads the blog's public feed: `https://blog.disturbo.me/feeds/posts/summary?alt=json`. No API key is needed. The feed sends no CORS headers, so the browser cannot read it directly.
+2. The newest `MAX_BLOG_POSTS` (4) posts are baked into the bundle as `__BLOG_POSTS__`. Entries without a title or a `https://blog.disturbo.me/` link are skipped.
+3. `src/sections/hub/data/spotlightPool.ts` appends them to `SPOTLIGHT_TOOLS` as same-tab `[BLOG]` cards.
+
+**Refresh:** `.github/workflows/deploy.yml` rebuilds daily at 05:17 UTC. To publish a post sooner, open the workflow in the Actions tab and press **Run workflow**. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the same tab.
+
+**If the feed is down:** the reader tries 3 times. Deploys set `BLOG_POSTS_REQUIRED=true`, so the build fails and the live site keeps its current cards; re-run the workflow later. Local and pull request builds only warn and leave posts out.

@@ -4,7 +4,7 @@
 
 ## Sections & Tools
 
-- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with top-level `[INDEX]`, `[BLOG]` ([blog.disturbo.me](https://blog.disturbo.me), assets generated into `dist/blog/` — see [`docs/BLOGGER.md`](docs/BLOGGER.md)), and `[ABOUT]` navigation, desktop-only randomized tool spotlight, uniform section matrix, and social links.
+- **Global Hub (`/`, `/about`)** — Tactical HUD landing index with top-level `[INDEX]`, `[BLOG]` ([blog.disturbo.me](https://blog.disturbo.me), assets generated into `dist/blog/` — see [`docs/BLOGGER.md`](docs/BLOGGER.md)), and `[ABOUT]` navigation, desktop-only randomized spotlight of tools and blog posts, uniform section matrix, and social links.
 - **VALORANT Toolkit (`/valorant/*`)**
   - **Email Generator (`/valorant/emails`)** — Create Fracture & Range in-game terminal emails with agent portraits, custom portrait uploads, and `700×350` PNG export.
   - **Dossier Generator (`/valorant/dossiers`)** — Generate Fade and Atlas agent dossier graphics with `700×350` PNG export.
@@ -82,7 +82,7 @@ bun run test:all
 ├── scripts/
 │   ├── postbuild.ts                # Generates dist/<route>/index.html, dist/404.html & triggers dist/blog/*
 │   ├── build-blog.ts               # Standalone CLI entrypoint for bun run build:blog
-│   └── blog/                       # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css)
+│   └── blog/                       # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
 ├── src/
 │   ├── app/                        # Entry point, providers, design-system.css
 │   ├── common/                     # Cross-section HUD UI kit, hooks & Canvas utilities

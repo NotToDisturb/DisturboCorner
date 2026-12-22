@@ -73,6 +73,7 @@ Only the **4 legacy tool paths** are preserved; old `/legal` and `/backgrounds` 
 
 - `public/CNAME` → `disturbo.me`
 - `scripts/blog/buildBlogAssets.ts` (run by `scripts/postbuild.ts` and `bun run build:blog`) generates `dist/blog/blog_styles.css` and `dist/blog/blog_hud.js` directly from `src/app/design-system.css`, `src/sections/registry.ts`, and `scripts/blog/contempo-overrides.css`. See [BLOGGER.md](./BLOGGER.md) for the one-time Blogger `<head>` setup and Contempo Dark constraints.
+- `vite.config.ts` calls `scripts/blog/fetchBlogPosts.ts` to bake the newest posts into the bundle (`__BLOG_POSTS__`) for the Hub Spotlight. `deploy.yml` also runs daily at 05:17 UTC so new posts appear without a commit. See [BLOGGER.md](./BLOGGER.md#5-blog-posts-in-the-hub-spotlight).
 - Preserve `public/assets/icons/*` for backwards compatibility with older external links.
 
 ---
@@ -104,7 +105,7 @@ disturbo.me/
 ├── scripts/
 │   ├── postbuild.ts               # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/*
 │   ├── build-blog.ts              # Standalone CLI entrypoint for bun run build:blog
-│   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css)
+│   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
 ├── src/
 │   ├── app/
 │   │   ├── main.tsx               # App bootstrap (mountApp / bootstrapApp)
@@ -140,6 +141,7 @@ disturbo.me/
 │       ├── registry.ts            # Single source of truth: sections, spotlight tool pool, ROUTE_MANIFEST
 │       ├── hub/
 │       │   ├── layout/HubLayout.tsx
+│       │   ├── data/spotlightPool.ts # Live tools + blog posts baked in at build time
 │       │   ├── utils/spotlight.ts # Pure Spotlight pair selector
 │       │   └── pages/             # HomePage, AboutPage, NotFoundPage
 │       └── valorant/
@@ -190,7 +192,7 @@ All pages strictly enforce [UI_SPEC.md](./UI_SPEC.md):
 
 - **Home Hub (`/`):**
   - **Identity / Telemetry Strip:** 2-cell blueprint header (`col-span-8` title/tagline + `col-span-4` live section count, live tool count, online status, direct GitHub source repo link, and social links `TW`, `YT`, `X`, `GH`).
-  - **Desktop-Only Spotlight (`>= md`):** 2-slot randomized cross-section module strip above the Section Matrix with a `[REROLL]` button; draws strictly from **live internal tools** (never queued stubs or external links); hidden on mobile (`< md`).
+  - **Desktop-Only Spotlight (`>= md`):** 2-slot randomized cross-section module strip above the Section Matrix with a `[REROLL]` button; draws strictly from **live internal tools** plus the newest `blog.disturbo.me` posts (up to 4, same-tab `[BLOG]` cards), never queued stubs or other external links; hidden on mobile (`< md`).
   - **Section Matrix (`3` cols desktop / `1` col mobile):** Equal-footprint cards powered by `src/sections/registry.ts`:
     1. `[VALORANT]` (`#FF4655`, `04 TOOLS`) → navigates to `/valorant`.
     2. `[NDS]` (`#34D399`, `QUEUED`) → **locked / non-interactive card** for Nintendo DS flashcard history, firmware archiving, investigations, and lost media.

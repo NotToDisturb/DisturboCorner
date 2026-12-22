@@ -14,7 +14,7 @@ This repository hosts **disturbo.me**, a multi-section TypeScript SPA (Bun + Vit
 scripts/
 ├── postbuild.ts    # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/* generation
 ├── build-blog.ts   # Standalone CLI entrypoint for bun run build:blog
-└── blog/           # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css)
+└── blog/           # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
 src/
 ├── app/            # main.tsx, providers.tsx (QueryClient, Router, GA pageviews), design-system.css
 ├── common/         # Shared across 2+ sections ONLY (components/ui/ Base UI + CVA kit, hooks/, utils/)
@@ -37,7 +37,7 @@ src/
 - **Blogger Compatibility (`blog.disturbo.me`):** Do not remove or rename `public/CNAME`, `public/assets/icons/*`, or the generated output paths `dist/blog/{blog_styles.css,blog_hud.js}` produced by `scripts/blog/buildBlogAssets.ts` during `scripts/postbuild.ts`. Keep all Contempo CSS overrides scoped with `body:not(#layout)` and keep `blog_hud.js` idempotent and guarded against Blogger's Layout editor (`document.body.id === 'layout'`) (see `docs/BLOGGER.md`).
 - **Section-Scoped Legal & Footers:** Riot Games' _"Legal Jibber Jabber"_ disclaimer and `/valorant/legal` belong strictly inside `ValorantLayout` (`/valorant/*`). Never leak Riot disclaimers into `HubLayout` or other game sections.
 - **Legacy Tool Redirects:** Preserve the 4 legacy tool redirects (`/emails`, `/dossiers`, `/soh-script`, `/versions`) and their `ROUTE_MANIFEST` entries so existing external links keep returning HTTP `200` and redirecting to `/valorant/*`.
-- **Spotlight Hygiene:** `SPOTLIGHT_TOOLS` in `src/sections/registry.ts` must only contain live internal tools (never queued stubs or external links).
+- **Spotlight Hygiene:** `SPOTLIGHT_TOOLS` in `src/sections/registry.ts` must only contain live internal tools (never queued stubs or external links). The one addition to the rendered pool is our own `blog.disturbo.me` posts, appended at build time by `src/sections/hub/data/spotlightPool.ts` (see `docs/BLOGGER.md`).
 - **1:1 Generator Canvases:** Keep generator `<canvas>` previews rendered at exact 1:1 CSS pixel dimensions matching their export resolution on desktop (scaling down via `max-w-full h-auto` only on narrow viewports).
 
 ## 3. Common Change Recipes

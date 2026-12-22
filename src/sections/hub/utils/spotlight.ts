@@ -1,10 +1,10 @@
-import { SPOTLIGHT_TOOLS, type SpotlightTool } from '@/sections/registry';
+import type { SpotlightItem } from '@/sections/registry';
 
-export function pickTwoTools(
+export function pickTwoItems(
+  poolSource: readonly SpotlightItem[],
   excludePaths: string[] = [],
-  poolSource: readonly SpotlightTool[] = SPOTLIGHT_TOOLS,
   random: () => number = Math.random,
-): [SpotlightTool, SpotlightTool] {
+): [SpotlightItem, SpotlightItem] {
   const pool = [...poolSource];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
