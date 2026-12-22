@@ -20,6 +20,17 @@ describe('TopBar', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
   });
 
+  test('highlights the active link when the URL has a trailing slash', async () => {
+    renderWithRouter(
+      <TopBar subNavItems={[{ to: '/about', label: '[SUB]', exact: true }]} />,
+      '/about/',
+    );
+    const about = await screen.findByRole('link', { name: '[ABOUT]' });
+    expect(about.className).toContain('border-t-sys');
+    expect(screen.getByRole('link', { name: '[SUB]' }).className).toContain('border-b-accent');
+    expect(screen.getByRole('link', { name: '[INDEX]' }).className).not.toContain('border-t-sys');
+  });
+
   test('renders section sub-nav, legal link, and closes mobile drawer across navigations', async () => {
     const subNav = [
       { to: '/valorant', label: '[OVERVIEW]', exact: true },

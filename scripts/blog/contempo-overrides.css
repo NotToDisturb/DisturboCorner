@@ -251,9 +251,17 @@ body:not(#layout) .centered-top .clearboth {
 body:not(#layout) .centered-top .blog-name {
   order: 2;
   flex: 1 1 auto;
+  /* Contempo gives post pages a 48px min-height with top-aligned content */
+  display: flex !important;
+  align-items: center;
+  min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
   min-width: 0;
+}
+
+body:not(#layout) .centered-top #header {
+  margin: 0 !important;
 }
 
 body:not(#layout) .centered-top .widget.Header {
@@ -289,6 +297,7 @@ body:not(#layout) .centered-top .widget.Header p {
 body:not(#layout) .hamburger-menu,
 body:not(#layout) .return_link {
   order: 1;
+  display: flex;
   position: relative !important;
   top: auto !important;
   left: auto !important;
