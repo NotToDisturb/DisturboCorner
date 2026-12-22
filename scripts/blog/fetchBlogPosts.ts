@@ -18,8 +18,6 @@ interface FeedEntry {
 }
 
 interface FetchBlogPostsOptions {
-  /** Throw when the feed stays unreachable (deploys) instead of building without posts. */
-  required?: boolean;
   fetchFn?: (url: string, init?: RequestInit) => Promise<Response>;
   attempts?: number;
   retryDelayMs?: number;
@@ -47,8 +45,8 @@ export function parseBlogFeed(data: unknown): BlogPost[] {
   return posts.slice(0, MAX_BLOG_POSTS);
 }
 
+/** Never throws: if the feed stays unreachable, the site builds without blog posts. */
 export async function fetchBlogPosts({
-  required = false,
   fetchFn = fetch,
   attempts = 3,
   retryDelayMs = 2_000,
@@ -67,8 +65,8 @@ export async function fetchBlogPosts({
     }
   }
 
-  const message = `[blog-posts] Could not read ${BLOG_FEED_URL}: ${lastError}`;
-  if (required) throw new Error(message);
-  console.warn(`${message}. Building without blog posts in the Spotlight.`);
+  console.warn(
+    `[blog-posts] Could not read ${BLOG_FEED_URL}: ${lastError}. Building without blog posts in the Spotlight.`,
+  );
   return [];
 }

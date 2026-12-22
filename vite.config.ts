@@ -6,10 +6,7 @@ import { defineConfig } from 'vite';
 import { fetchBlogPosts } from './scripts/blog/fetchBlogPosts';
 
 export default defineConfig(async ({ isPreview }) => {
-  // Deploys set BLOG_POSTS_REQUIRED so a Blogger outage keeps the previous site up.
-  const blogPosts = isPreview
-    ? []
-    : await fetchBlogPosts({ required: process.env.BLOG_POSTS_REQUIRED === 'true' });
+  const blogPosts = isPreview ? [] : await fetchBlogPosts({});
 
   return {
     define: {

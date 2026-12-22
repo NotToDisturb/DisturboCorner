@@ -120,4 +120,4 @@ The Home Hub Spotlight mixes blog posts with the live tools. Data flows one way,
 
 **Refresh:** `.github/workflows/deploy.yml` rebuilds daily at 05:17 UTC. To publish a post sooner, open the workflow in the Actions tab and press **Run workflow**. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the same tab.
 
-**If the feed is down:** the reader tries 3 times. Deploys set `BLOG_POSTS_REQUIRED=true`, so the build fails and the live site keeps its current cards; re-run the workflow later. Local and pull request builds only warn and leave posts out.
+**If the feed is down:** the reader tries 3 times. Then the build logs a warning and ships without `[BLOG]` cards. They return on the next build that can read the feed (at the latest, the next successful daily run).

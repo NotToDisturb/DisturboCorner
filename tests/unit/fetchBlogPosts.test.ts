@@ -68,14 +68,10 @@ describe('scripts/blog/fetchBlogPosts', () => {
     expect((fetchFn.mock.calls as unknown[][])[0][0]).toBe(BLOG_FEED_URL);
   });
 
-  test('fetchBlogPosts warns and returns no posts when the feed is optional', async () => {
+  test('fetchBlogPosts warns and returns no posts when the feed stays down', async () => {
     const warn = spyOn(console, 'warn').mockImplementation(() => {});
     expect(await fetchBlogPosts({ fetchFn: badResponse, retryDelayMs: 0 })).toEqual([]);
     expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  test('fetchBlogPosts throws when the feed is required', async () => {
-    const run = fetchBlogPosts({ fetchFn: badResponse, retryDelayMs: 0, required: true });
-    await expect(run).rejects.toThrow(/HTTP 503/);
+    expect(warn.mock.calls[0][0]).toContain('HTTP 503');
   });
 });
