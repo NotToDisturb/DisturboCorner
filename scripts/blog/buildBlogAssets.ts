@@ -14,6 +14,10 @@ const DESIGN_SYSTEM_PATH = join(ROOT_DIR, 'src', 'app', 'design-system.css');
 const OVERRIDES_CSS_PATH = join(import.meta.dir, 'contempo-overrides.css');
 const DEFAULT_OUT_DIR = join(ROOT_DIR, 'dist', 'blog');
 
+/** Loaded by blog_styles.css itself so the blog never depends on font tags pasted into Blogger. */
+export const BLOG_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap';
+
 export interface HudTokens {
   bgCanvas: string;
   bgSubtle: string;
@@ -84,6 +88,8 @@ export function buildBlogStyles(designSystemCss: string, overridesCss: string): 
  *
  * Hosted at: ${SITE_URL}/blog/blog_styles.css
  */
+
+@import url("${BLOG_FONTS_URL}");
 
 :root {
   color-scheme: dark;

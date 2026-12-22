@@ -48,18 +48,18 @@ In Blogger Admin: **Theme -> Customize -> Advanced -> Add CSS**
 
 Remove any legacy rules (`#56744b`, `.navbar_link_*`, `#sidebar_bottom`, `.bg-photo-container`, etc.) and click **Save**. (`blog_styles.css` includes fallback overrides for `.navbar` and `#sidebar_bottom` during transitions, but clearing **Add CSS** keeps Blogger's `<style id='page-skin-1'>` clean.)
 
-### Step 2: Link Fonts, `blog_styles.css`, and `blog_hud.js` in `<head>`
+### Step 2: Link `blog_styles.css` and `blog_hud.js` in `<head>`
 
 In Blogger Admin: **Theme -> Edit HTML**, paste directly before `</head>` and click **Save**:
 
 ```xml
 <link rel='preconnect' href='https://fonts.googleapis.com'/>
 <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin='anonymous'/>
-<link href='https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap' rel='stylesheet'/>
 <link href='https://disturbo.me/blog/blog_styles.css' rel='stylesheet' type='text/css'/>
 <script defer='defer' src='https://disturbo.me/blog/blog_hud.js'></script>
 ```
 
+- Fonts need no tag of their own: `blog_styles.css` starts with an `@import` of `BLOG_FONTS_URL` (`scripts/blog/buildBlogAssets.ts`). The `preconnect` lines only speed it up.
 - You do **not** need to edit `<body>` or drag gadgets in **Layout**: `blog_hud.js` mounts the TopBar and updates `#HTML1` automatically, and `blog_styles.css` orders `.sidebar_bottom` (`#BlogArchive1`, `order: 1`) above `.sidebar_top_wrapper` (`#HTML1`, `order: 2`).
 
 ---
@@ -82,6 +82,7 @@ When modifying `scripts/blog/contempo-overrides.css` or `scripts/blog/buildBlogA
    - `.hamburger-menu` must remain explicitly hidden (`display: none !important`) at `min-width: 1186px`.
 5. **Known Contempo CSS Traps Already Handled:**
    - `.flat-icon-button` sets `margin: -12px; padding: 12px; box-sizing: content-box;` — explicitly reset on `.return_link .back-button` and `.sharing-button .flat-icon-button`.
+   - Captioned images sit in `table.tr-caption-container`, whose auto layout ignores `max-width` on the image and overflows phones — the table parts are set to `display: block`.
    - `.search form > *` and `.search-action` default to `display: none` until `.search.focused` — explicitly overridden to keep `#BlogSearch1` always visible in the compact sub-header strip.
    - `.jump-link.flat-button.ripple` wraps `<a>` — reset the wrapper's border/padding so only `.jump-link a` draws the button frame (preventing a double border).
    - `.byline.post-share-buttons` defaults to `width: 100%` — reset to `width: auto !important` inside `.post-share-buttons-top` so the share button right-aligns cleanly with the post date.
