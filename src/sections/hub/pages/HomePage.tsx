@@ -4,14 +4,15 @@ import { FillerCell, getFillerVariants } from '@/common/components/FillerCell';
 import { ArrowRightIcon, ExternalLinkIcon, LockIcon, ShuffleIcon } from '@/common/components/Icons';
 import { HudBlueprintGrid, HudButton, HudPanel, hudPanelVariants } from '@/common/components/ui';
 import { cn } from '@/common/utils/cn';
-import { pickTwoTools } from '@/sections/hub/utils/spotlight';
+import { SPOTLIGHT_POOL } from '@/sections/hub/data/spotlightPool';
+import { pickTwoItems } from '@/sections/hub/utils/spotlight';
 import {
   SECTIONS,
   type SectionDefinition,
   SITE_REPO_URL,
   SOCIAL_LINKS,
   SPOTLIGHT_TOOLS,
-  type SpotlightTool,
+  type SpotlightItem,
 } from '@/sections/registry';
 
 const SECTION_CARD_CLASS = cn(
@@ -24,13 +25,23 @@ const SPOTLIGHT_CARD_CLASS = cn(
   'mech text-left p-3.5 hover:bg-elevated flex items-center justify-between gap-3 group',
 );
 
-export function HomePage({ sections = SECTIONS }: { sections?: SectionDefinition[] } = {}) {
-  const [spotlight, setSpotlight] = useState<[SpotlightTool, SpotlightTool]>(() => pickTwoTools());
+interface HomePageProps {
+  sections?: SectionDefinition[];
+  spotlightPool?: readonly SpotlightItem[];
+}
+
+export function HomePage({ sections = SECTIONS, spotlightPool = SPOTLIGHT_POOL }: HomePageProps) {
+  const [spotlight, setSpotlight] = useState(() => pickTwoItems(spotlightPool));
 
   const fillers = getFillerVariants(sections.length, 3);
 
   const handleReroll = () => {
-    setSpotlight((prev) => pickTwoTools(prev.map((item) => item.path)));
+    setSpotlight((prev) =>
+      pickTwoItems(
+        spotlightPool,
+        prev.map((item) => item.path),
+      ),
+    );
   };
 
   return (
@@ -106,24 +117,33 @@ export function HomePage({ sections = SECTIONS }: { sections?: SectionDefinition
         </div>
 
         <HudBlueprintGrid as="div" className="grid-cols-2">
-          {spotlight.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cn(SPOTLIGHT_CARD_CLASS, item.accentClass)}
-            >
-              <div className="min-w-0">
-                <div className="font-mono-hud text-xs text-accent">{item.sectionTag}</div>
-                <div className="font-display text-sm font-bold uppercase text-ink mt-0.5 truncate">
-                  {item.name}
+          {spotlight.map((item) => {
+            const className = cn(SPOTLIGHT_CARD_CLASS, item.accentClass);
+            const cardContent = (
+              <>
+                <div className="min-w-0">
+                  <div className="font-mono-hud text-xs text-accent">{item.sectionTag}</div>
+                  <div className="font-display text-sm font-bold uppercase text-ink mt-0.5 truncate">
+                    {item.name}
+                  </div>
+                  <div className="text-xs text-muted mt-0.5 truncate">{item.desc}</div>
                 </div>
-                <div className="text-xs text-muted mt-0.5 truncate">{item.desc}</div>
-              </div>
-              <span className="text-active group-hover:text-ink shrink-0">
-                <ArrowRightIcon />
-              </span>
-            </Link>
-          ))}
+                <span className="text-active group-hover:text-ink shrink-0">
+                  <ArrowRightIcon />
+                </span>
+              </>
+            );
+
+            return item.external ? (
+              <a key={item.path} href={item.path} className={className}>
+                {cardContent}
+              </a>
+            ) : (
+              <Link key={item.path} to={item.path} className={className}>
+                {cardContent}
+              </Link>
+            );
+          })}
         </HudBlueprintGrid>
       </section>
 
