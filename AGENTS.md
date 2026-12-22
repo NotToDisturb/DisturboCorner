@@ -13,6 +13,7 @@ This repository hosts **disturbo.me**, a multi-section TypeScript SPA (Bun + Vit
 ```text
 scripts/
 ├── postbuild.ts    # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/* generation
+├── buildSitemap.ts # dist/sitemap.xml from ROUTE_MANIFEST (entries with legacyRedirect are skipped)
 ├── build-blog.ts   # Standalone CLI entrypoint for bun run build:blog
 └── blog/           # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
 src/

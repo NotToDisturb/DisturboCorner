@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROUTE_MANIFEST } from '../src/sections/registry';
 import { writeBlogAssets } from './blog/buildBlogAssets';
+import { buildSitemap } from './buildSitemap';
 
 const DIST_DIR = join(import.meta.dir, '..', 'dist');
 const templateHtml = await Bun.file(join(DIST_DIR, 'index.html')).text();
@@ -51,9 +52,11 @@ const notFoundHtml = injectRouteMeta(
 );
 await Bun.write(join(DIST_DIR, '404.html'), notFoundHtml);
 
+await Bun.write(join(DIST_DIR, 'sitemap.xml'), buildSitemap(ROUTE_MANIFEST));
+
 // Generate Blogger assets (dist/blog/blog_styles.css, dist/blog/blog_hud.js)
 const blogAssets = await writeBlogAssets(join(DIST_DIR, 'blog'));
 
 console.log(
-  `[postbuild] Generated ${ROUTE_MANIFEST.length} route shells + dist/404.html + ${blogAssets.length} blog assets in ${DIST_DIR}`,
+  `[postbuild] Generated ${ROUTE_MANIFEST.length} route shells + dist/404.html + dist/sitemap.xml + ${blogAssets.length} blog assets in ${DIST_DIR}`,
 );

@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DossierGeneratorPage } from '@/sections/valorant/tools/dossiers/DossierGeneratorPage';
 import { installCanvasAndMediaMocks, installMockFileReader } from '../../helpers/canvasMocks';
+import { setShareHash } from '../../helpers/setShareHash';
 
 describe('DossierGeneratorPage', () => {
   let media: ReturnType<typeof installCanvasAndMediaMocks>;
@@ -13,6 +14,7 @@ describe('DossierGeneratorPage', () => {
 
   afterEach(() => {
     media.restore();
+    setShareHash(undefined);
   });
 
   test('renders FADE & ATLAS templates, updates fields, uploads custom portrait & downloads PNG', async () => {
@@ -43,6 +45,27 @@ describe('DossierGeneratorPage', () => {
     } finally {
       reader.restore();
     }
+  });
+
+  test('opens filled in from a share link and copies the same link back', async () => {
+    const writeText = mock(async (_text: string) => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const hash = '#template=atlas_dossier&filename=omen&header=Hi&body=One%0ATwo';
+    setShareHash(hash);
+    render(<DossierGeneratorPage />);
+
+    expect(screen.getByRole('button', { name: 'ATLAS' }).getAttribute('aria-pressed')).toBe('true');
+    for (const [label, value] of [
+      ['EXPORT FILENAME', 'omen'],
+      ['HEADER', 'Hi'],
+      ['BODY', 'One\nTwo'],
+    ]) {
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(value);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'COPY_LINK' }));
+    expect(await screen.findByText('COPIED')).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/valorant/dossiers${hash}`);
   });
 
   test('tolerates null canvas context and image load errors', async () => {

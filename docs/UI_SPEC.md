@@ -88,7 +88,7 @@ Import from `@/common/components/ui`:
 - **`HudSelect`**: Headless **Base UI `Select`** wrapper supporting grouped options (`HudSelectGroup[]`), keyboard navigation across groups, typeahead, `Enter`-to-close, accessible group `aria-label`s, dark `.hud-scroll` scrollbars, and in-place `disabled` state.
 - **`HudSegmentedControl`**: Flat `1px` segmented toggle for `2–4` discrete choices (`aria-pressed`, automatic equal-width columns).
 - **`HudToggle`**: Flat `1px` ON/OFF toggle button snapping a `2px` `top` or `left` `--section-accent` bar when active.
-- **`HudCopyButton`**: Standardized `[COPY]` / `[COPIED]` button pairing `CopyIcon` with `HudButton`.
+- **`HudCopyButton`**: Standardized `[COPY]` / `[COPIED]` button pairing `CopyIcon` with `HudButton` (`size` defaults to `'xs'`).
 - **Adding new interactive primitives:** For future complex controls (e.g., D&D searchable `Combobox`, `NumberField`, `Tabs`, `Popover`, `Tooltip`, `Switch`), wrap the matching `@base-ui/react/*` primitive inside `src/common/components/ui/` with `0px` Tactical HUD styling.
 
 ### Shared Chrome & Icons (`src/common/components/`)
@@ -110,6 +110,7 @@ Import from `@/common/components/ui`:
 - **`HubLayout`** (`src/sections/hub/layout/HubLayout.tsx`): Applies `.theme-sys`, `max-w-5xl`, neutral hub footer.
 - **`ValorantLayout`** (`src/sections/valorant/layout/ValorantLayout.tsx`): Applies `.theme-val`, `max-w-7xl` (fits 1:1 `700×350` canvases beside parameters on `xl:`), VALORANT sub-nav, and VALORANT-scoped Riot Games Legal Jibber Jabber footer.
 - **`PortraitSelect`** (`src/sections/valorant/components/PortraitSelect.tsx`): Composes `HudField`, `HudSelect`, and inline `HudButton` (`[SELECT_FILE]` / `[CHANGE_FILE]`) for `Custom...` uploads plus `disabled` + `disabledHint` support.
+- **`ShareLinkButton`** (`src/sections/valorant/components/ShareLinkButton.tsx`): Fixed-width `[COPY_LINK]` button for generator share links; reads `[COPIED_NO_IMAGE]` when an uploaded image was left out.
 
 ### Shared Hooks & Utilities (`src/common/hooks/`, `src/common/utils/`)
 

@@ -41,7 +41,7 @@ describe('App bootstrap, providers & full TanStack route tree', () => {
 
     const { unmount } = render(<AppProviders />);
     await act(async () => {
-      await appRouter.navigate({ to: '/about/' as '/' });
+      await appRouter.navigate({ to: '/about/' as '/', hash: 'title=Secret' });
     });
     await waitFor(() => expect(document.title).toContain('ABOUT'));
 
@@ -55,6 +55,10 @@ describe('App bootstrap, providers & full TanStack route tree', () => {
       await appRouter.navigate({ to: '/' });
     });
     unmount();
+
+    // Share links keep visitor text in the hash; analytics must never receive it
+    expect(gtagSpy).toHaveBeenCalled();
+    expect(JSON.stringify(gtagSpy.mock.calls)).not.toContain('#');
   });
 
   test('executes all file-based routes including the 4 legacy tool redirects', async () => {
