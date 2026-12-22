@@ -117,6 +117,7 @@ Import from `@/common/components/ui`:
 - **`useFontsReady(fontSpecs)`** (`useFontsReady.ts`): Loads specified `@font-face` rules and resolves when ready so `<canvas>` draws never flash fallback fonts.
 - **`canvas.ts`**: `loadImage(src)` (cached `Promise` loader), `clearImageCache()`, `fillMultilineText(...)`, and `downloadCanvasPng(canvas, filename)` (native `canvas.toBlob()` download).
 - **`cn(...)`** (`cn.ts`): `tailwind-merge` class combiner.
+- **`normalizePath(pathname)`** (`path.ts`): Strips trailing slashes so directory URLs like `/about/` match their nav links and route metadata.
 
 ## 7. Verification Checklist
 

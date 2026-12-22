@@ -4,6 +4,7 @@ import { cva } from 'class-variance-authority';
 import { useEffect, useState } from 'react';
 import { ClearIcon, MenuIcon } from '@/common/components/Icons';
 import { cn } from '@/common/utils/cn';
+import { normalizePath } from '@/common/utils/path';
 import { GLOBAL_NAV_LINKS, SITE_BRAND_FULL, SITE_BRAND_SHORT } from '@/sections/registry';
 
 export interface SubNavItem {
@@ -86,7 +87,7 @@ export function TopBar({
   subNavRightItem,
 }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const pathname = useRouterState({ select: (s) => normalizePath(s.location.pathname) });
 
   useEffect(() => {
     if (pathname) {

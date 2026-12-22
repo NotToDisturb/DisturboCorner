@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { normalizePath } from '@/common/utils/path';
 import { routeTree } from '@/generated/routeTree.gen';
 import { ROUTE_MANIFEST } from '@/sections/registry';
 
@@ -35,8 +36,7 @@ declare module '@tanstack/react-router' {
 const routeMetaByPath = new Map(ROUTE_MANIFEST.map((entry) => [entry.path, entry]));
 
 function syncMetaAndAnalytics(pathname: string, searchStr: string) {
-  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const meta = routeMetaByPath.get(normalized);
+  const meta = routeMetaByPath.get(normalizePath(pathname));
   document.title = meta?.title ?? '404 // SECTOR_NOT_FOUND // DISTURBO.ME';
 
   if (typeof window.gtag === 'function') {
