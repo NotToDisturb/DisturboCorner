@@ -40,10 +40,13 @@ function syncMetaAndAnalytics(pathname: string, searchStr: string) {
   document.title = meta?.title ?? '404 // SECTOR_NOT_FOUND // DISTURBO.ME';
 
   if (typeof window.gtag === 'function') {
+    // Leave out the URL hash: share links keep the visitor's own text there
+    const pageLocation = `${window.location.origin}${pathname}${searchStr}`;
+    window.gtag('set', { page_location: pageLocation });
     window.gtag('event', 'page_view', {
       page_path: `${pathname}${searchStr}`,
       page_title: document.title,
-      page_location: window.location.href,
+      page_location: pageLocation,
     });
   }
 }

@@ -1,11 +1,12 @@
 import { CopyIcon } from '@/common/components/Icons';
-import { HudButton } from '@/common/components/ui/HudButton';
+import { HudButton, type HudButtonProps } from '@/common/components/ui/HudButton';
 
 export interface HudCopyButtonProps {
   copied: boolean;
   disabled?: boolean;
   label?: string;
   copiedLabel?: string;
+  size?: HudButtonProps['size'];
   onClick: () => void;
   className?: string;
 }
@@ -15,13 +16,14 @@ export function HudCopyButton({
   disabled = false,
   label = 'COPY',
   copiedLabel = 'COPIED',
+  size = 'xs',
   onClick,
   className,
 }: HudCopyButtonProps) {
   return (
     <HudButton
       variant="surface"
-      size="xs"
+      size={size}
       disabled={disabled}
       onClick={onClick}
       className={className}

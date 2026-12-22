@@ -108,6 +108,14 @@ test.describe('Hub, redirects & site-wide UI invariants', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test('sitemap.xml and robots.txt are published', async ({ request }) => {
+    const sitemap = await request.get('/sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain('<loc>https://disturbo.me/valorant/emails/</loc>');
+    const robots = await request.get('/robots.txt');
+    expect(await robots.text()).toContain('Sitemap: https://disturbo.me/sitemap.xml');
+  });
+
   test('Generated Blogger assets are published under /blog/*', async ({ request }) => {
     const stylesRes = await request.get('/blog/blog_styles.css');
     expect(stylesRes.status()).toBe(200);

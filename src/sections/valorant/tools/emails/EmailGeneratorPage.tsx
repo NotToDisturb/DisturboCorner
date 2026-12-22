@@ -13,17 +13,26 @@ import {
 import { useFontsReady } from '@/common/hooks/useFontsReady';
 import { downloadCanvasPng, loadImage } from '@/common/utils/canvas';
 import { PortraitSelect } from '@/sections/valorant/components/PortraitSelect';
+import { ShareLinkButton } from '@/sections/valorant/components/ShareLinkButton';
 import {
   EMAIL_PORTRAIT_GROUPS,
   EMAIL_PORTRAIT_MAP,
   EMAIL_TEMPLATES,
   type EmailTemplateId,
 } from '@/sections/valorant/data/valorantData';
+import { useShareHash } from '@/sections/valorant/hooks/useShareHash';
 import {
   EMAIL_CANVAS_HEIGHT,
   EMAIL_CANVAS_WIDTH,
   renderEmailCanvas,
 } from '@/sections/valorant/tools/emails/renderEmailCanvas';
+import {
+  buildShareUrl,
+  EMAIL_DEFAULTS,
+  EMAIL_FIELD_LIMITS,
+  type EmailFields,
+  parseEmailHash,
+} from '@/sections/valorant/utils/shareLink';
 
 const EMAIL_FONTS = [
   '21px DINNext-Light',
@@ -38,18 +47,24 @@ const TEMPLATE_OPTIONS = Object.values(EMAIL_TEMPLATES).map((tpl) => ({
 }));
 
 export function EmailGeneratorPage() {
+  const hash = useShareHash();
+  // Remount on a new share link so every field restarts from it
+  return <EmailGenerator key={hash} initial={parseEmailHash(hash)} />;
+}
+
+function EmailGenerator({ initial }: { initial: EmailFields }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fontsReady = useFontsReady(EMAIL_FONTS);
 
-  const [templateId, setTemplateId] = useState<EmailTemplateId>('valorant');
-  const [portraitId, setPortraitId] = useState<string>('viper');
+  const [templateId, setTemplateId] = useState<EmailTemplateId>(initial.template);
+  const [portraitId, setPortraitId] = useState<string>(initial.portrait);
   const [customPortraitDataUrl, setCustomPortraitDataUrl] = useState<string>('');
   const [customFileName, setCustomFileName] = useState<string>('');
-  const [sender, setSender] = useState<string>('');
-  const [receiver, setReceiver] = useState<string>('');
-  const [title, setTitle] = useState<string>('');
-  const [date, setDate] = useState<string>('');
-  const [body, setBody] = useState<string>('');
+  const [sender, setSender] = useState<string>(initial.sender);
+  const [receiver, setReceiver] = useState<string>(initial.receiver);
+  const [title, setTitle] = useState<string>(initial.title);
+  const [date, setDate] = useState<string>(initial.date);
+  const [body, setBody] = useState<string>(initial.body);
 
   const activeTemplate = EMAIL_TEMPLATES[templateId];
   const portraitSrc =
@@ -80,6 +95,14 @@ export function EmailGeneratorPage() {
   }, [activeTemplate.src, portraitSrc, title, date, body, sender, receiver, fontsReady]);
 
   const exportFileName = `${title.trim() || 'email'} - disturbo.me.png`;
+
+  const getShareUrl = () =>
+    buildShareUrl(
+      window.location.origin,
+      '/valorant/emails',
+      { template: templateId, portrait: portraitId, sender, receiver, title, date, body },
+      EMAIL_DEFAULTS,
+    );
 
   const handleDownload = () => {
     if (!canvasRef.current) return;
@@ -112,10 +135,13 @@ export function EmailGeneratorPage() {
             <span className="font-mono-hud text-xs text-muted truncate max-w-full">
               {exportFileName}
             </span>
-            <HudButton variant="primary" size="md" onClick={handleDownload} className="shrink-0">
-              <DownloadIcon />
-              <span>DOWNLOAD_PNG</span>
-            </HudButton>
+            <div className="flex flex-wrap items-stretch gap-1.5">
+              <ShareLinkButton getUrl={getShareUrl} omitsImage={portraitId === 'custom'} />
+              <HudButton variant="primary" size="md" onClick={handleDownload} className="shrink-0">
+                <DownloadIcon />
+                <span>DOWNLOAD_PNG</span>
+              </HudButton>
+            </div>
           </div>
         </HudPanel>
 
@@ -147,22 +173,30 @@ export function EmailGeneratorPage() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <HudField htmlFor="email-sender" label="SENDER" meta={`${sender.length}/35`}>
+            <HudField
+              htmlFor="email-sender"
+              label="SENDER"
+              meta={`${sender.length}/${EMAIL_FIELD_LIMITS.sender}`}
+            >
               <HudInput
                 id="email-sender"
                 type="text"
-                maxLength={35}
+                maxLength={EMAIL_FIELD_LIMITS.sender}
                 value={sender}
                 onChange={(e) => setSender(e.target.value)}
                 placeholder="e.g. Viper"
               />
             </HudField>
 
-            <HudField htmlFor="email-receiver" label="RECEIVER" meta={`${receiver.length}/35`}>
+            <HudField
+              htmlFor="email-receiver"
+              label="RECEIVER"
+              meta={`${receiver.length}/${EMAIL_FIELD_LIMITS.receiver}`}
+            >
               <HudInput
                 id="email-receiver"
                 type="text"
-                maxLength={35}
+                maxLength={EMAIL_FIELD_LIMITS.receiver}
                 value={receiver}
                 onChange={(e) => setReceiver(e.target.value)}
                 placeholder="e.g. Brimstone"
@@ -174,13 +208,13 @@ export function EmailGeneratorPage() {
             <HudField
               htmlFor="email-title"
               label="TITLE"
-              meta={`${title.length}/35`}
+              meta={`${title.length}/${EMAIL_FIELD_LIMITS.title}`}
               className="col-span-8"
             >
               <HudInput
                 id="email-title"
                 type="text"
-                maxLength={35}
+                maxLength={EMAIL_FIELD_LIMITS.title}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Subject line..."
@@ -190,13 +224,13 @@ export function EmailGeneratorPage() {
             <HudField
               htmlFor="email-date"
               label="DATE"
-              meta={`${date.length}/8`}
+              meta={`${date.length}/${EMAIL_FIELD_LIMITS.date}`}
               className="col-span-4"
             >
               <HudInput
                 id="email-date"
                 type="text"
-                maxLength={8}
+                maxLength={EMAIL_FIELD_LIMITS.date}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 placeholder="19/12/26"

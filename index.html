@@ -19,6 +19,27 @@
     <meta property="og:type" content="website" />
     <link rel="icon" href="/assets/icons/icon.png" />
 
+    <!-- Share links: move the visitor's text from the URL hash into history.state before any
+         third-party script below can read (and send) the full URL. Read by useShareHash.ts. -->
+    <script>
+      (() => {
+        const stashShareHash = () => {
+          if (location.hash.length < 2) return;
+          if (!/^\/valorant\/(emails|dossiers)\/?$/.test(location.pathname)) return;
+          const key = Math.random().toString(36).slice(2);
+          // Calls the native method so router and analytics history hooks are not triggered
+          History.prototype.replaceState.call(
+            history,
+            { __TSR_index: 0, key, __TSR_key: key, ...history.state, shareHash: location.hash },
+            '',
+            location.pathname + location.search,
+          );
+        };
+        stashShareHash();
+        addEventListener('hashchange', stashShareHash);
+      })();
+    </script>
+
     <!-- Display & Monospace Tactical HUD Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,6 +57,8 @@
       }
       window.gtag = gtag;
       gtag('js', new Date());
+      // Leave out the URL hash: share links keep the visitor's own text there
+      gtag('set', { page_location: location.origin + location.pathname + location.search });
       gtag('config', 'G-P4P5HCX3GM', { send_page_view: false });
     </script>
 

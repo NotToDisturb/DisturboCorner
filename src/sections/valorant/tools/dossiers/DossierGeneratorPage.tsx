@@ -13,17 +13,25 @@ import {
 import { useFontsReady } from '@/common/hooks/useFontsReady';
 import { downloadCanvasPng, loadImage } from '@/common/utils/canvas';
 import { PortraitSelect } from '@/sections/valorant/components/PortraitSelect';
+import { ShareLinkButton } from '@/sections/valorant/components/ShareLinkButton';
 import {
   DOSSIER_PORTRAIT_GROUPS,
   DOSSIER_PORTRAIT_MAP,
   DOSSIER_TEMPLATES,
   type DossierTemplateId,
 } from '@/sections/valorant/data/valorantData';
+import { useShareHash } from '@/sections/valorant/hooks/useShareHash';
 import {
   DOSSIER_CANVAS_HEIGHT,
   DOSSIER_CANVAS_WIDTH,
   renderDossierCanvas,
 } from '@/sections/valorant/tools/dossiers/renderDossierCanvas';
+import {
+  buildShareUrl,
+  DOSSIER_DEFAULTS,
+  type DossierFields,
+  parseDossierHash,
+} from '@/sections/valorant/utils/shareLink';
 
 const DOSSIER_FONTS = [
   '12px DINNext-Bold',
@@ -38,16 +46,22 @@ const TEMPLATE_OPTIONS = Object.values(DOSSIER_TEMPLATES).map((tpl) => ({
 }));
 
 export function DossierGeneratorPage() {
+  const hash = useShareHash();
+  // Remount on a new share link so every field restarts from it
+  return <DossierGenerator key={hash} initial={parseDossierHash(hash)} />;
+}
+
+function DossierGenerator({ initial }: { initial: DossierFields }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fontsReady = useFontsReady(DOSSIER_FONTS);
 
-  const [templateId, setTemplateId] = useState<DossierTemplateId>('fade_dossier');
-  const [portraitId, setPortraitId] = useState<string>('viper');
+  const [templateId, setTemplateId] = useState<DossierTemplateId>(initial.template);
+  const [portraitId, setPortraitId] = useState<string>(initial.portrait);
   const [customPortraitDataUrl, setCustomPortraitDataUrl] = useState<string>('');
   const [customFileName, setCustomFileName] = useState<string>('');
-  const [filename, setFilename] = useState<string>('');
-  const [header, setHeader] = useState<string>('');
-  const [body, setBody] = useState<string>('');
+  const [filename, setFilename] = useState<string>(initial.filename);
+  const [header, setHeader] = useState<string>(initial.header);
+  const [body, setBody] = useState<string>(initial.body);
 
   const activeTemplate = DOSSIER_TEMPLATES[templateId];
   const isAtlas = !activeTemplate.supportsPortrait;
@@ -82,6 +96,14 @@ export function DossierGeneratorPage() {
 
   const exportFileName = `${filename.trim() || 'dossier'} - disturbo.me.png`;
 
+  const getShareUrl = () =>
+    buildShareUrl(
+      window.location.origin,
+      '/valorant/dossiers',
+      { template: templateId, portrait: portraitId, filename, header, body },
+      DOSSIER_DEFAULTS,
+    );
+
   const handleDownload = () => {
     if (!canvasRef.current) return;
     downloadCanvasPng(canvasRef.current, exportFileName);
@@ -115,10 +137,16 @@ export function DossierGeneratorPage() {
             <span className="font-mono-hud text-xs text-muted truncate max-w-full">
               {exportFileName}
             </span>
-            <HudButton variant="primary" size="md" onClick={handleDownload} className="shrink-0">
-              <DownloadIcon />
-              <span>DOWNLOAD_PNG</span>
-            </HudButton>
+            <div className="flex flex-wrap items-stretch gap-1.5">
+              <ShareLinkButton
+                getUrl={getShareUrl}
+                omitsImage={!isAtlas && portraitId === 'custom'}
+              />
+              <HudButton variant="primary" size="md" onClick={handleDownload} className="shrink-0">
+                <DownloadIcon />
+                <span>DOWNLOAD_PNG</span>
+              </HudButton>
+            </div>
           </div>
         </HudPanel>
 

@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EmailGeneratorPage } from '@/sections/valorant/tools/emails/EmailGeneratorPage';
 import { installCanvasAndMediaMocks, installMockFileReader } from '../../helpers/canvasMocks';
+import { setShareHash } from '../../helpers/setShareHash';
 
 describe('EmailGeneratorPage', () => {
   let media: ReturnType<typeof installCanvasAndMediaMocks>;
@@ -13,6 +14,7 @@ describe('EmailGeneratorPage', () => {
 
   afterEach(() => {
     media.restore();
+    setShareHash(undefined);
   });
 
   test('updates fields, switches template and custom portrait, renders canvas & downloads PNG', async () => {
@@ -41,6 +43,29 @@ describe('EmailGeneratorPage', () => {
     } finally {
       reader.restore();
     }
+  });
+
+  test('opens filled in from a share link and copies the same link back', async () => {
+    const writeText = mock(async (_text: string) => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const hash = '#template=k-corp&sender=Sage&title=Hi&body=One%0ATwo';
+    setShareHash(hash);
+    render(<EmailGeneratorPage />);
+
+    expect(screen.getByRole('button', { name: 'K-CORP' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    for (const [label, value] of [
+      ['SENDER', 'Sage'],
+      ['TITLE', 'Hi'],
+      ['BODY', 'One\nTwo'],
+    ]) {
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(value);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'COPY_LINK' }));
+    expect(await screen.findByText('COPIED')).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/valorant/emails${hash}`);
   });
 
   test('tolerates null canvas context and image load errors', async () => {

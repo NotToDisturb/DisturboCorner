@@ -131,6 +131,62 @@ test.describe('VALORANT section & interactive tools', () => {
     net.assertClean();
   });
 
+  test('Share links: copy, open filled in, swap in the same tab, and never leak across tools', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const net = await setupDeterministicNetwork(page);
+    await page.goto('/valorant/emails');
+
+    await page.getByRole('button', { name: 'K-CORP', exact: true }).click();
+    await page.locator('#email-title').fill('Fracture & Co');
+    await page.locator('#email-body').fill('Line one\nLine two.');
+    const copyBtn = page.getByRole('button', { name: 'COPY_LINK' });
+    const beforeBox = await copyBtn.boundingBox();
+    await copyBtn.click();
+    const copiedBtn = page.getByRole('button', { name: 'COPIED' });
+    await expect(copiedBtn).toBeVisible();
+    expect((await copiedBtn.boundingBox())?.width).toBe(beforeBox?.width);
+    const url = await page.evaluate(() => navigator.clipboard.readText());
+
+    // Opens filled in on a fresh load, and again after a refresh
+    await page.goto('about:blank');
+    await page.goto(url);
+    for (let load = 0; load < 2; load++) {
+      await expect(page).toHaveURL(/\/valorant\/emails$/);
+      await expect(page.locator('#email-title')).toHaveValue('Fracture & Co');
+      await expect(page.locator('#email-body')).toHaveValue('Line one\nLine two.');
+      await expect(page.getByRole('button', { name: 'K-CORP', exact: true })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      await page.reload();
+    }
+    await assertHudGeometryAndNoOverflow(page);
+
+    // Another link pasted into the same tab replaces the fields
+    await page.goto('/valorant/emails#title=Second');
+    await expect(page.locator('#email-title')).toHaveValue('Second');
+    await expect(page.locator('#email-body')).toHaveValue('');
+
+    await page.goBack();
+    await expect(page.locator('#email-title')).toHaveValue('Fracture & Co');
+
+    // Moving to another tool starts clean; Back restores the link
+    await page.goto(url);
+    await expect(page.locator('#email-title')).toHaveValue('Fracture & Co');
+    const menu = page.getByRole('button', { name: /Open navigation menu/i });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('link', { name: '[DOSSIERS]' }).click();
+    await expect(page.locator('#dossier-body')).toHaveValue('');
+    await expect(page).toHaveURL(/\/valorant\/dossiers$/);
+    await page.goBack();
+    await expect(page.locator('#email-title')).toHaveValue('Fracture & Co');
+
+    net.assertClean();
+  });
+
   test('SoH Script Translator: QWRT default left, 3-state Shift/Caps, stable speculative keys, 1:1 canvas', async ({
     page,
   }) => {

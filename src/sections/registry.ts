@@ -31,6 +31,7 @@ export interface RouteMetaEntry {
   path: string;
   title: string;
   description: string;
+  legacyRedirect?: boolean;
 }
 
 export interface GlobalNavLink {
@@ -189,23 +190,27 @@ export const ROUTE_MANIFEST: RouteMetaEntry[] = [
   // Legacy tool redirect shells (HTTP 200 -> client redirect to /valorant/*)
   {
     path: '/emails',
+    legacyRedirect: true,
     title: 'EMAIL GENERATOR // VALORANT // DISTURBO.ME',
     description:
       'Create emails like the ones in VALORANT, from Fracture to The Range, with PNG export.',
   },
   {
     path: '/dossiers',
+    legacyRedirect: true,
     title: 'DOSSIER GENERATOR // VALORANT // DISTURBO.ME',
     description: 'Generate Fade and Atlas agent dossiers like the ones found across VALORANT maps.',
   },
   {
     path: '/soh-script',
+    legacyRedirect: true,
     title: 'SOH SCRIPT TRANSLATOR // VALORANT // DISTURBO.ME',
     description:
       'Translate to and from Scions of Hourglass symbols with an interactive keyboard and PNG export.',
   },
   {
     path: '/versions',
+    legacyRedirect: true,
     title: 'VERSION UTILS // VALORANT // DISTURBO.ME',
     description: 'Search VALORANT manifests, Unreal Engine / FModel version targets, and AES key.',
   },

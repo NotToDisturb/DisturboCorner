@@ -43,10 +43,12 @@ flowchart LR
     DS["src/app/design-system.css + scripts/blog/contempo-overrides.css"] --> C
     C --> D["dist/&lt;route&gt;/index.html (HTTP 200 + route meta)"]
     C --> E["dist/404.html (SPA fallback for unknown paths)"]
+    C --> S["dist/sitemap.xml (real pages, no legacy redirects)"]
     C --> G["dist/blog/{blog_styles.css,blog_hud.js}"]
     D --> F["GitHub Pages Deploy"]
     E --> F
     G --> F
+    S --> F
 ```
 
 ### Route Map & Legacy Preservation
@@ -104,6 +106,7 @@ disturbo.me/
 │       └── soh-script/            # Hollow, solid, speculative, space, unk PNG glyphs
 ├── scripts/
 │   ├── postbuild.ts               # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/*
+│   ├── buildSitemap.ts            # dist/sitemap.xml from ROUTE_MANIFEST (public/robots.txt points to it)
 │   ├── build-blog.ts              # Standalone CLI entrypoint for bun run build:blog
 │   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
 ├── src/
@@ -147,8 +150,9 @@ disturbo.me/
 │       └── valorant/
 │           ├── layout/ValorantLayout.tsx   # Sub-nav bar, mobile drawer integration, Riot Legal footer
 │           ├── data/valorantData.ts        # Typed portraits, templates, SoH symbol maps, constants
-│           ├── components/PortraitSelect.tsx
-│           ├── utils/versionResolver.ts    # Range-aware partial query matching
+│           ├── components/        # PortraitSelect, ShareLinkButton
+│           ├── hooks/useShareHash.ts   # Share link hash stashed in history.state by index.html
+│           ├── utils/             # versionResolver.ts (range-aware partial query matching), shareLink.ts (share link build/parse)
 │           ├── pages/             # ValorantOverviewPage, ValorantLegalPage
 │           └── tools/
 │               ├── emails/        # EmailGeneratorPage.tsx, renderEmailCanvas.ts
@@ -221,6 +225,7 @@ All pages strictly enforce [UI_SPEC.md](./UI_SPEC.md):
   - 2-col split workbench inside a collapsed `1px` grid (Parameters left, Live Preview right on desktop; **Live Preview stacked above Parameters on mobile `< md`**).
   - **Real Canvas Rendering:** Draws the actual PNG templates (`VALORANT`, `K-CORP`, `K-IND` for Emails; `FADE`, `ATLAS` for Dossiers) and agent portraits onto a `700×350` `<canvas>` rendered 1:1 at `700×350` CSS pixels on desktop (`max-w-full h-auto` on narrow screens) to avoid downscale artifacts, gated on `document.fonts.ready` so `DINNext` renders cleanly on first paint.
   - **Controls:** Flat `1px` segmented toggle (`HudSegmentedControl`) for templates; grouped Base UI `0px` dropdown (`HudSelect` inside `PortraitSelect`, driven directly from typed TypeScript data—no manual HTML/JSON syncing). Selecting `Custom...` reveals `[SELECT_FILE]` / `[CHANGE_FILE]` inline directly beside the dropdown. For `ATLAS` dossiers, the portrait control dims/indicates no portrait slot without layout jumping.
+  - **Share Links:** `[COPY_LINK]` copies a URL holding every non-default field in its hash (`utils/shareLink.ts`); opening it fills the tool in, with bad or oversized values falling back safely. Uploaded portraits are shared as `No portrait`. Browsers never send the hash to our host, but Google scripts read the full URL, so an inline script in `index.html` moves it into `history.state.shareHash` before they load (refresh and Back still restore it). Keep that script above every third-party tag, and add new shareable routes to its path check.
   - **Export:** Native `canvas.toBlob()` + temporary `<a download>` (drops vendored `FileSaver.js`).
 
 - **SoH Script Translator (`/valorant/soh-script`):**
@@ -263,7 +268,7 @@ Every build (`bun run build`) and CI run (`.github/workflows/deploy.yml`) enforc
 2. **Biome Lint & Format:** `bunx biome check .` enforces zero lint errors/warnings and consistent formatting.
 3. **Strict TypeScript:** `tsc --noEmit` verifies types across `src/`, `scripts/`, and `tests/`.
 4. **100% Line Coverage:** `bun test tests/unit tests/components` enforces `coverageThreshold = { lines = 1.0 }` (`bunfig.toml`) across all non-generated files in `src/`, plus `public/` asset/Blogger integrity and static design-system lint.
-5. **Static Route Shells:** `bun run scripts/postbuild.ts` emits `dist/<route>/index.html` for all `ROUTE_MANIFEST` entries + `dist/404.html`.
+5. **Static Route Shells:** `bun run scripts/postbuild.ts` emits `dist/<route>/index.html` for all `ROUTE_MANIFEST` entries + `dist/404.html` + `dist/sitemap.xml`.
 6. **Playwright E2E (`bun run test:e2e`):** Verifies Desktop (`1440×900`) and Mobile (`390×844`) layouts, computed `borderRadius === '0px'`, zero horizontal overflow, 1:1 `700×350` canvases, mobile preview-first stacking, Base UI `Dialog`/`Select` keyboard flows, legacy redirects, Riot footer scoping, and zero console/asset errors.
 
 ### Branch & PR Hygiene
