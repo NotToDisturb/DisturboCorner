@@ -905,9 +905,20 @@ body:not(#layout) .post-body h4 {
 
 body:not(#layout) .post-body img {
   max-width: 100%;
+  box-sizing: border-box;
   height: auto;
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-canvas);
+}
+
+/* Blogger wraps captioned images in auto-layout tables, which ignore max-width on the image */
+body:not(#layout) .post-body .tr-caption-container,
+body:not(#layout) .post-body .tr-caption-container > tbody,
+body:not(#layout) .post-body .tr-caption-container > tbody > tr,
+body:not(#layout) .post-body .tr-caption-container > tbody > tr > td {
+  display: block;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 body:not(#layout) .post-body blockquote {
