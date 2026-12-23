@@ -137,5 +137,6 @@ Every build reads the posts, finds these lines, and draws each card at that addr
 - **Name:** anything under `https://disturbo.me/blog/og/` made of letters, numbers, `-`, `_`, and `/`, ending in `.jpg`. Use a different name per post. Other names are skipped with a warning in the deploy log.
 - **Picture inside the card:** the post's first visible picture. To choose another, add `data-art` with a full URL or a path on this site: `<img src="https://disturbo.me/blog/og/my-card.jpg" data-art="/assets/disturbo.png" style="display:none" />`.
 - **Posts without the line** keep their first picture as the preview.
+- **Post list thumbnails:** Blogger also uses the first picture for the square thumbnail on the blog's home page, which would cut the card. `blog_hud.js` reads each such post from the blog's own feed and shows its first visible picture instead, or no thumbnail if it has none. `data-art` does not change the thumbnail. If the post cannot be read, Blogger's thumbnail stays.
 
 The card exists only after the next deploy: publish, run the workflow (Actions tab → **Run workflow**) or wait for the daily run, and only then share the link. If the feed or a blog card fails, the deploy still goes out without blog cards until the next run.

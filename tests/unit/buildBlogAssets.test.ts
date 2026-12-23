@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -152,6 +152,84 @@ describe('scripts/blog/buildBlogAssets', () => {
     new Function(script)();
     expect(document.querySelector('header.hud-topbar')).toBeNull();
     expect(document.querySelector('#HTML1')).toBeNull();
+  });
+
+  describe('post list thumbnails', () => {
+    const PROXY = 'https://lh3.googleusercontent.com/blogger_img_proxy/abc';
+    const CARD = `<img src="${SITE_URL}/blog/og/my-card.jpg" style="display:none" />`;
+    const realImage = globalThis.Image;
+
+    afterEach(() => {
+      globalThis.Image = realImage;
+    });
+
+    /** Runs the script on a one-post list and returns its thumbnail once it settles. */
+    async function runOn(content: string, { src = PROXY, status = 200, pictureLoads = true } = {}) {
+      globalThis.Image = class {
+        onload?: () => void;
+        onerror?: () => void;
+        set src(_: string) {
+          queueMicrotask(() => (pictureLoads ? this.onload?.() : this.onerror?.()));
+        }
+      } as unknown as typeof Image;
+      const fetchSpy = spyOn(globalThis, 'fetch').mockImplementation((async () =>
+        Response.json({ entry: { content: { $t: content } } }, { status })) as never);
+      document.body.innerHTML = `<div id="post-snippet-42"><div class="snippet-thumbnail"><img src="${src}" srcset="${src}=w32 32w" sizes="128px"></div></div>`;
+      const img = document.querySelector('.snippet-thumbnail img') as HTMLImageElement;
+      try {
+        const script = buildBlogHudScript();
+        new Function(script)();
+        new Function(script)();
+        for (let i = 0; i < 50 && img.dataset.hudThumbnail === 'pending'; i++) await Bun.sleep(1);
+        return { img, urls: fetchSpy.mock.calls.map(([url]) => String(url)) };
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    }
+
+    test.each([
+      [
+        'https://blogger.googleusercontent.com/img/b/x/s1600/a.png',
+        'https://blogger.googleusercontent.com/img/b/x/w256-h256-p-k-no-nu/a.png',
+      ],
+      [
+        'https://blogger.googleusercontent.com/img/a/x=s1600',
+        'https://blogger.googleusercontent.com/img/a/x=w256-h256-p-k-no-nu',
+      ],
+      ['https://example.com/s1600/a.png', 'https://example.com/s1600/a.png'],
+    ])('swaps a card for the first visible picture: %s', async (picture, expected) => {
+      const { img, urls } = await runOn(`${CARD}<p>Hi</p><img src="${picture}">`);
+      expect(urls).toEqual(['/feeds/posts/default/42?alt=json']);
+      expect(img.getAttribute('src')).toBe(expected);
+      expect(img.hasAttribute('srcset')).toBe(false);
+      expect(img.hasAttribute('sizes')).toBe(false);
+      expect(img.dataset.hudThumbnail).toBe('ready');
+    });
+
+    test('removes the thumbnail when the card is the only picture', async () => {
+      await runOn(CARD);
+      expect(document.querySelector('.snippet-thumbnail')).toBeNull();
+    });
+
+    test('keeps the thumbnail of posts without a card, and when anything fails', async () => {
+      const picture = '<img src="https://example.com/a.png">';
+      for (const { img } of [
+        await runOn(picture),
+        await runOn(CARD + picture, { status: 500 }),
+        await runOn(CARD + picture, { pictureLoads: false }),
+      ]) {
+        expect(img.getAttribute('src')).toBe(PROXY);
+        expect(img.hasAttribute('srcset')).toBe(true);
+        expect(img.dataset.hudThumbnail).toBe('ready');
+      }
+    });
+
+    test('does not read posts whose thumbnail is hosted by Blogger', async () => {
+      const src = 'https://blogger.googleusercontent.com/img/a/x';
+      const { img, urls } = await runOn(CARD, { src });
+      expect(urls).toEqual([]);
+      expect(img.getAttribute('src')).toBe(src);
+    });
   });
 
   test('writeBlogAssets writes only blog_styles.css and blog_hud.js', async () => {
