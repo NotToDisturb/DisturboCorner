@@ -1,11 +1,11 @@
 import { BLOG_URL, type BlogPost } from '../../src/sections/registry';
+import { type ReadFeedOptions, readFeed } from './readFeed';
 
 /** Newest posts baked into the Hub Spotlight; capped so posts never crowd out the tools. */
 export const MAX_BLOG_POSTS = 4;
 export const BLOG_FEED_URL = `${BLOG_URL}/feeds/posts/summary?alt=json&max-results=${MAX_BLOG_POSTS}`;
 
 const MAX_DESC_LENGTH = 160;
-const REQUEST_TIMEOUT_MS = 10_000;
 
 interface FeedText {
   $t?: string;
@@ -15,12 +15,6 @@ interface FeedEntry {
   title?: FeedText;
   summary?: FeedText;
   link?: { rel: string; href: string }[];
-}
-
-interface FetchBlogPostsOptions {
-  fetchFn?: (url: string, init?: RequestInit) => Promise<Response>;
-  attempts?: number;
-  retryDelayMs?: number;
 }
 
 function cleanText(value = ''): string {
@@ -46,27 +40,6 @@ export function parseBlogFeed(data: unknown): BlogPost[] {
 }
 
 /** Never throws: if the feed stays unreachable, the site builds without blog posts. */
-export async function fetchBlogPosts({
-  fetchFn = fetch,
-  attempts = 3,
-  retryDelayMs = 2_000,
-}: FetchBlogPostsOptions): Promise<BlogPost[]> {
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    try {
-      const response = await fetchFn(BLOG_FEED_URL, {
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return parseBlogFeed(await response.json());
-    } catch (error) {
-      lastError = error;
-      if (attempt < attempts) await new Promise((done) => setTimeout(done, retryDelayMs));
-    }
-  }
-
-  console.warn(
-    `[blog-posts] Could not read ${BLOG_FEED_URL}: ${lastError}. Building without blog posts in the Spotlight.`,
-  );
-  return [];
+export async function fetchBlogPosts(options: ReadFeedOptions): Promise<BlogPost[]> {
+  return (await readFeed(BLOG_FEED_URL, parseBlogFeed, options)) ?? [];
 }

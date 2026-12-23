@@ -15,7 +15,8 @@ scripts/
 ├── postbuild.ts    # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/* generation
 ├── buildSitemap.ts # dist/sitemap.xml from ROUTE_MANIFEST (entries with legacyRedirect are skipped)
 ├── build-blog.ts   # Standalone CLI entrypoint for bun run build:blog
-└── blog/           # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
+├── og/             # Link preview pictures: cards.tsx + cardKit.tsx drawn into dist/ by every build
+└── blog/           # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed readers (fetchBlogPosts.ts, blogCards.ts)
 src/
 ├── app/            # main.tsx, providers.tsx (QueryClient, Router, GA pageviews), design-system.css
 ├── common/         # Shared across 2+ sections ONLY (components/ui/ Base UI + CVA kit, hooks/, utils/)
@@ -48,7 +49,7 @@ src/
 1. Implement the tool under `src/sections/<domain>/tools/<tool-name>/`.
 2. Add a thin route file in `src/routes/<domain>/<tool-name>.tsx` importing the page component.
 3. Add the tool card to the section's overview data (e.g., `VALORANT_TOOLS` in `src/sections/valorant/data/valorantData.ts`) and add a nav link in the section layout (`ValorantLayout.tsx`).
-4. Register the tool in `SPOTLIGHT_TOOLS` and add its metadata entry to `ROUTE_MANIFEST` in `src/sections/registry.ts` (this automatically creates its GitHub Pages `dist/<route>/index.html` shell and document `<title>`).
+4. Register the tool in `SPOTLIGHT_TOOLS` and add its metadata entry to `ROUTE_MANIFEST` in `src/sections/registry.ts` (this automatically creates its GitHub Pages `dist/<route>/index.html` shell and document `<title>`). Give it its own link preview picture: add a card in `scripts/og/cards.tsx`, add its id to `OG_IMAGES`, and set `ogImage` on the manifest entry; `bun run build` draws it.
 5. Note: Uneven 3-column desktop rows automatically receive aligned `404`/`503` filler cells via `getFillerVariants(items.length, 3)` + `<FillerCell />`.
 
 ### Adding / Activating a New Domain Section (e.g., D&D)
@@ -85,6 +86,7 @@ bun test                # Full unit + component suite with 100% line coverage en
 bun run test:unit       # Self-contained 1:1 unit tests per pure logic .ts file (tests/unit/)
 bun run test:components # 1:1 React component, layout, page & routing tests (tests/components/)
 bun run build           # Vite build + Biome check + tsc --noEmit + 100% coverage + route shells + dist/blog/*
+bun run build:og        # Redraw link preview pictures into dist/ (last step of bun run build; needs Playwright Chromium)
 bun run build:blog      # Regenerate dist/blog/{blog_styles.css,blog_hud.js} standalone
 bun run test:e2e        # Headless Playwright UI suite across Desktop (1440×900) and Mobile (390×844)
 ```

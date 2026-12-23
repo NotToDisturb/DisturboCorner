@@ -71,6 +71,12 @@ Only the **4 legacy tool paths** are preserved; old `/legal` and `/backgrounds` 
 | `/versions`            | Legacy Redirect                   | Instant redirect → `/valorant/versions` (gets static route shell for HTTP `200`).   |
 | `*` (fallback)         | `HubLayout` (`--accent-sys`)      | Global `404 // SECTOR_NOT_FOUND` with YouTube embed easter egg (`4xf4LgvtP0g`).     |
 
+### Link Preview Pictures (`dist/assets/og/`)
+
+- Each route shell sets `og:image` to a `1200×600` JPEG chosen by `ogImage` in `ROUTE_MANIFEST` (one per page; legacy redirects reuse their tool's; `404.html` uses `not-found`), with `twitter:card=summary_large_image` for a large preview.
+- `scripts/og/cards.tsx` draws the cards from the parts in `scripts/og/cardKit.tsx` (`CardFrame`, `CardPanel`, `DataRows`, `Mono`, ...), a larger-scale sibling of the site's HUD kit; Emails and Dossiers show a zoomed crop drawn by the real canvas renderers. `bun run build:og`, the last step of `bun run build`, draws them through Vite and Playwright in a few seconds. They are never committed. A page card that fails stops the build, so a deploy never loses its previews.
+- Blog post cards, for posts that ask for one, are drawn into `dist/blog/og/` by the same step; a failure there only warns. See [BLOGGER.md](./BLOGGER.md#6-link-preview-cards-for-blog-posts).
+
 ### External & Blogger Compatibility (`dist/blog/` & `public/`)
 
 - `public/CNAME` → `disturbo.me`
@@ -107,8 +113,9 @@ disturbo.me/
 ├── scripts/
 │   ├── postbuild.ts               # Generates dist/<route>/index.html, dist/404.html, and triggers dist/blog/*
 │   ├── buildSitemap.ts            # dist/sitemap.xml from ROUTE_MANIFEST (public/robots.txt points to it)
+│   ├── og/                        # cards.tsx + render.ts -> dist/assets/og/ + dist/blog/og/ (every build)
 │   ├── build-blog.ts              # Standalone CLI entrypoint for bun run build:blog
-│   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
+│   └── blog/                      # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed readers (fetchBlogPosts.ts, blogCards.ts)
 ├── src/
 │   ├── app/
 │   │   ├── main.tsx               # App bootstrap (mountApp / bootstrapApp)

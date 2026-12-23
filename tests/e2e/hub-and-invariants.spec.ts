@@ -108,6 +108,32 @@ test.describe('Hub, redirects & site-wide UI invariants', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test('each page shell links its own large preview picture', async ({ page, request }) => {
+    for (const [shell, image] of [
+      ['/index.html', 'home'],
+      ['/about/index.html', 'about'],
+      ['/valorant/index.html', 'valorant'],
+      ['/valorant/emails/index.html', 'emails'],
+      ['/valorant/dossiers/index.html', 'dossiers'],
+      ['/valorant/soh-script/index.html', 'soh-script'],
+      ['/valorant/versions/index.html', 'versions'],
+      ['/valorant/legal/index.html', 'legal'],
+      ['/404.html', 'not-found'],
+    ]) {
+      const html = await (await request.get(shell)).text();
+      expect(html).toContain(
+        `<meta property="og:image" content="https://disturbo.me/assets/og/${image}.jpg" />`,
+      );
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+
+      await page.goto(`/assets/og/${image}.jpg`);
+      const size = await page
+        .locator('img')
+        .evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+      expect(size).toEqual([1200, 600]);
+    }
+  });
+
   test('sitemap.xml and robots.txt are published', async ({ request }) => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   BLOG_URL,
   GLOBAL_NAV_LINKS,
+  OG_IMAGES,
   ROUTE_MANIFEST,
   SECTIONS,
   SITE_BRAND_FULL,
@@ -58,6 +59,12 @@ describe('sections/registry', () => {
     for (const route of required) {
       expect(paths.has(route)).toBe(true);
     }
+  });
+
+  test('every real page has its own link preview card', () => {
+    const pageImages = ROUTE_MANIFEST.filter((r) => !r.legacyRedirect).map((r) => r.ogImage);
+    expect(new Set([...pageImages, 'not-found'])).toEqual(new Set(OG_IMAGES));
+    expect(new Set(pageImages).size).toBe(pageImages.length);
   });
 
   test('SOCIAL_LINKS all point to external HTTPS URLs', () => {

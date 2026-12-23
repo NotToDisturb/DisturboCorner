@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROUTE_MANIFEST } from '../src/sections/registry';
+import { type OgImage, ROUTE_MANIFEST, SITE_URL } from '../src/sections/registry';
 import { writeBlogAssets } from './blog/buildBlogAssets';
 import { buildSitemap } from './buildSitemap';
 
@@ -11,7 +11,12 @@ function escapeAttr(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
-function injectRouteMeta(html: string, title: string, description: string): string {
+function injectRouteMeta(
+  html: string,
+  title: string,
+  description: string,
+  ogImage: OgImage,
+): string {
   const safeTitle = escapeAttr(title);
   const safeDesc = escapeAttr(description);
 
@@ -28,11 +33,15 @@ function injectRouteMeta(html: string, title: string, description: string): stri
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
       `<meta property="og:description" content="${safeDesc}" />`,
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:image" content="${SITE_URL}/assets/og/${ogImage}.jpg" />`,
     );
 }
 
 for (const route of ROUTE_MANIFEST) {
-  const html = injectRouteMeta(templateHtml, route.title, route.description);
+  const html = injectRouteMeta(templateHtml, route.title, route.description, route.ogImage);
   if (route.path === '/') {
     await Bun.write(join(DIST_DIR, 'index.html'), html);
     continue;
@@ -49,6 +58,7 @@ const notFoundHtml = injectRouteMeta(
   templateHtml,
   '404 // SECTOR_NOT_FOUND // DISTURBO.ME',
   'The requested coordinate does not exist on disturbo.me.',
+  'not-found',
 );
 await Bun.write(join(DIST_DIR, '404.html'), notFoundHtml);
 
