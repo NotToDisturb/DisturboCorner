@@ -46,6 +46,10 @@ bun run typecheck
 # Full production build (Vite + Biome check + tsc + 100% unit coverage + route shells + dist/blog/*)
 bun run build
 
+# Redraw only the link preview pictures (dist/assets/og/, dist/blog/og/); part of bun run build
+# Needs Chromium once: bunx playwright install chromium
+bun run build:og
+
 # Regenerate dist/blog/{blog_styles.css,blog_hud.js} standalone
 bun run build:blog
 
@@ -82,7 +86,7 @@ bun run test:all
 ├── scripts/
 │   ├── postbuild.ts                # Generates dist/<route>/index.html, dist/404.html & triggers dist/blog/*
 │   ├── build-blog.ts               # Standalone CLI entrypoint for bun run build:blog
-│   └── blog/                       # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed reader (fetchBlogPosts.ts)
+│   └── blog/                       # Build-time Blogger asset generator (buildBlogAssets.ts + contempo-overrides.css) + post feed readers (fetchBlogPosts.ts, blogCards.ts)
 ├── src/
 │   ├── app/                        # Entry point, providers, design-system.css
 │   ├── common/                     # Cross-section HUD UI kit, hooks & Canvas utilities

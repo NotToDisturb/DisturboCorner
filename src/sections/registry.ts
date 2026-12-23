@@ -32,7 +32,23 @@ export interface RouteMetaEntry {
   title: string;
   description: string;
   legacyRedirect?: boolean;
+  /** Link preview picture: /assets/og/<ogImage>.jpg */
+  ogImage: OgImage;
 }
+
+// Each id is a card in scripts/og/cards.tsx, drawn into dist/ by `bun run build`
+export const OG_IMAGES = [
+  'home',
+  'about',
+  'valorant',
+  'emails',
+  'dossiers',
+  'soh-script',
+  'versions',
+  'legal',
+  'not-found',
+] as const;
+export type OgImage = (typeof OG_IMAGES)[number];
 
 export interface GlobalNavLink {
   id: 'index' | 'blog' | 'about';
@@ -144,52 +160,61 @@ export const SPOTLIGHT_TOOLS: SpotlightItem[] = [
 export const ROUTE_MANIFEST: RouteMetaEntry[] = [
   {
     path: '/',
+    ogImage: 'home',
     title: 'DISTURBO.ME // TOOL_INDEX',
     description:
       'Modular hub of interactive tools, generators, and community utilities by Disturbo.',
   },
   {
     path: '/about',
+    ogImage: 'about',
     title: 'ABOUT // DISTURBO.ME',
     description:
       "About Disturbo and Disturbo's Corner — community tools, lore projects, and links.",
   },
   {
     path: '/valorant',
+    ogImage: 'valorant',
     title: 'VALORANT TOOLKIT // DISTURBO.ME',
     description:
       'VALORANT lore & datamine toolkit: Email & Dossier generators, SoH Script Translator, and Version Utils.',
   },
   {
     path: '/valorant/emails',
+    ogImage: 'emails',
     title: 'EMAIL GENERATOR // VALORANT // DISTURBO.ME',
     description:
       'Create emails like the ones in VALORANT, from Fracture to The Range, with PNG export.',
   },
   {
     path: '/valorant/dossiers',
+    ogImage: 'dossiers',
     title: 'DOSSIER GENERATOR // VALORANT // DISTURBO.ME',
     description: 'Generate Fade and Atlas agent dossiers like the ones found across VALORANT maps.',
   },
   {
     path: '/valorant/soh-script',
+    ogImage: 'soh-script',
     title: 'SOH SCRIPT TRANSLATOR // VALORANT // DISTURBO.ME',
     description:
       'Translate to and from Scions of Hourglass symbols with an interactive keyboard and PNG export.',
   },
   {
     path: '/valorant/versions',
+    ogImage: 'versions',
     title: 'VERSION UTILS // VALORANT // DISTURBO.ME',
     description: 'Search VALORANT manifests, Unreal Engine / FModel version targets, and AES key.',
   },
   {
     path: '/valorant/legal',
+    ogImage: 'legal',
     title: 'LEGAL & CREDITS // VALORANT // DISTURBO.ME',
     description: 'Riot Games Legal Jibber Jabber notice, asset credits, and GPL-3.0 license.',
   },
   // Legacy tool redirect shells (HTTP 200 -> client redirect to /valorant/*)
   {
     path: '/emails',
+    ogImage: 'emails',
     legacyRedirect: true,
     title: 'EMAIL GENERATOR // VALORANT // DISTURBO.ME',
     description:
@@ -197,12 +222,14 @@ export const ROUTE_MANIFEST: RouteMetaEntry[] = [
   },
   {
     path: '/dossiers',
+    ogImage: 'dossiers',
     legacyRedirect: true,
     title: 'DOSSIER GENERATOR // VALORANT // DISTURBO.ME',
     description: 'Generate Fade and Atlas agent dossiers like the ones found across VALORANT maps.',
   },
   {
     path: '/soh-script',
+    ogImage: 'soh-script',
     legacyRedirect: true,
     title: 'SOH SCRIPT TRANSLATOR // VALORANT // DISTURBO.ME',
     description:
@@ -210,6 +237,7 @@ export const ROUTE_MANIFEST: RouteMetaEntry[] = [
   },
   {
     path: '/versions',
+    ogImage: 'versions',
     legacyRedirect: true,
     title: 'VERSION UTILS // VALORANT // DISTURBO.ME',
     description: 'Search VALORANT manifests, Unreal Engine / FModel version targets, and AES key.',

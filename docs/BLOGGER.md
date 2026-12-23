@@ -120,4 +120,22 @@ The Home Hub Spotlight mixes blog posts with the live tools. Data flows one way,
 
 **Refresh:** `.github/workflows/deploy.yml` rebuilds daily at 05:17 UTC. To publish a post sooner, open the workflow in the Actions tab and press **Run workflow**. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable it from the same tab.
 
-**If the feed is down:** the reader tries 3 times. Then the build logs a warning and ships without `[BLOG]` cards. They return on the next build that can read the feed (at the latest, the next successful daily run).
+**If the feed is down:** the reader tries 3 times. Then the build logs a warning and ships without `[BLOG]` Spotlight cards. They return on the next build that can read the feed (at the latest, the next successful daily run).
+
+---
+
+## 6. Link Preview Cards for Blog Posts
+
+Blogger uses the **first picture in a post** as its link preview (`og:image`), including pictures hosted elsewhere. A post can ask for a `[BLOG]` card by starting with a hidden picture that points at the address it wants. In the editor's HTML view, at the very top:
+
+```html
+<img src="https://disturbo.me/blog/og/my-card.jpg" style="display:none" />
+```
+
+Every build reads the posts, finds these lines, and draws each card at that address (`scripts/blog/blogCards.ts`, `scripts/og/render.ts`, `scripts/og/cards.tsx`).
+
+- **Name:** anything under `https://disturbo.me/blog/og/` made of letters, numbers, `-`, `_`, and `/`, ending in `.jpg`. Use a different name per post. Other names are skipped with a warning in the deploy log.
+- **Picture inside the card:** the post's first visible picture. To choose another, add `data-art` with a full URL or a path on this site: `<img src="https://disturbo.me/blog/og/my-card.jpg" data-art="/assets/disturbo.png" style="display:none" />`.
+- **Posts without the line** keep their first picture as the preview.
+
+The card exists only after the next deploy: publish, run the workflow (Actions tab → **Run workflow**) or wait for the daily run, and only then share the link. If the feed or a blog card fails, the deploy still goes out without blog cards until the next run.
