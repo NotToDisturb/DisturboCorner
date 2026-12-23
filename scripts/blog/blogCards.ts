@@ -9,7 +9,7 @@ export interface BlogCard {
   path: string;
 }
 
-const CARD_URL_PREFIX = `${SITE_URL}/blog/og/`;
+export const CARD_URL_PREFIX = `${SITE_URL}/blog/og/`;
 const FULL_FEED_URL = `${BLOG_URL}/feeds/posts/default?alt=json&max-results=150`;
 
 function attribute(tag: string, name: string): string {

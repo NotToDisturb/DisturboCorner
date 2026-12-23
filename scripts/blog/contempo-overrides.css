@@ -970,6 +970,20 @@ body:not(#layout) .post-body .snippet-thumbnail img {
   object-fit: cover;
 }
 
+/* Hide outside pictures while blog_hud.js checks for link preview cards; they show anyway after 6s */
+@keyframes hud-thumbnail-wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+body:not(#layout)
+  [id^="post-snippet-"]
+  .snippet-thumbnail
+  img[src*="/blogger_img_proxy/"]:not([data-hud-thumbnail="ready"]) {
+  animation: hud-thumbnail-wait 0s linear 6s backwards;
+}
+
 /* Post footer bar, Read More button, Labels & Share popup */
 body:not(#layout) .post-bottom {
   margin-top: 16px;
